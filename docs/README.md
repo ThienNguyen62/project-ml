@@ -1,5 +1,7 @@
 # Sổ tay nhóm
 
+**[Bắt đầu tại kế hoạch 4 ngày và phân công A–E](ke-hoach-4-ngay/README.md)**
+
 | Khi cần | Mở file |
 |---|---|
 | Cài môi trường hoặc hiểu vai trò mỗi công cụ | [01 · Công nghệ](01-cong-nghe.md) |
