@@ -11,3 +11,8 @@
 | Nhận việc, ghi quyết định và lỗi cần xử lý | [05 · Tiến độ và ghi chú](05-tien-do.md) |
 
 Bắt đầu bằng [hướng dẫn chạy web](../README.md). Khi sửa code làm thay đổi cách dự đoán, cập nhật phần tương ứng trong sổ tay cùng commit.
+
+
+1. Nhóm đang giải bài toán gì? Trước giờ đá, dùng lịch sử của hai đội để ước lượng ba xác suất: chủ nhà thắng, hòa và khách thắng.
+2. Nhóm đã làm tới đâu? Đã có demo dùng một mùa, 380 trận. Phần đồ án chính thức là thu thập và làm sạch 12 mùa, so sánh 4 mô hình rồi đưa mô hình đã chọn lên web. Riêng bước làm sạch phải có bằng chứng để cô kiểm tra: file gốc → vấn đề phát hiện → cách xử lý → dữ liệu sau xử lý.
+3. Mình phải làm gì tiếp theo? Mở kế hoạch 4 ngày và phân công A–E, tìm vai trò của mình và xác định ba thứ: nhận đầu vào từ ai, phải tạo file gì, bàn giao cho ai. Hiện kế hoạch vẫn dùng ký hiệu A–E, nên khi gửi link bạn nhớ ghi thêm tên thật tương ứng với từng vai trò.
