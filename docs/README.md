@@ -4,6 +4,8 @@
 
 | Khi cần | Mở file |
 |---|---|
+| Tiếp tục từ phiên trước hoặc tìm điểm vào trong code | [Trạng thái và bàn giao](status.md) |
+| Clone repo, pull, push, làm việc với nhánh | [Hướng dẫn Git](note/git.md) |
 | Cài môi trường hoặc hiểu vai trò mỗi công cụ | [01 · Công nghệ](01-cong-nghe.md) |
 | Hiểu người dùng thao tác gì và chương trình trả gì | [02 · Luồng nghiệp vụ](02-luong-nghiep-vu.md) |
 | Thêm mùa hoặc kiểm tra ý nghĩa các cột | [03 · Dữ liệu](03-du-lieu.md) |
