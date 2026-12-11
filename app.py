@@ -5,7 +5,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from src.features import features
+from src.features import FEATURE_COLS, features
 
 root = Path(__file__).resolve().parent
 st.title("Dự đoán Ngoại hạng Anh")
@@ -13,8 +13,18 @@ if not (root / "models/model.joblib").exists():
     st.info("Chạy ba notebook theo thứ tự để chuẩn bị dữ liệu và mô hình.")
     st.stop()
 
-matches = pd.read_csv(root / "data/processed/matches.csv", parse_dates=["Date"])
-bundle = joblib.load(root / "models/model.joblib")
+bundle_path = root / "models/champion_logistic_regression.joblib"
+if not bundle_path.exists():
+    bundle_path = root / "models/model.joblib"
+if not bundle_path.exists():
+    st.info("Chạy pipeline huấn luyện để tạo bundle mô hình.")
+    st.stop()
+
+bundle = joblib.load(bundle_path)
+if "match_history" in bundle:
+    matches = bundle["match_history"].copy()
+else:
+    matches = pd.read_csv(root / "data/processed/matches.csv", parse_dates=["Date"])
 teams = sorted(set(matches.HomeTeam) | set(matches.AwayTeam))
 first_day = pd.Timestamp(bundle["train_end"]).date() + timedelta(days=1)
 last_day = matches.Date.max().date()
@@ -29,7 +39,9 @@ if submit:
         st.error("Hãy chọn hai đội khác nhau.")
         st.stop()
     try:
-        frame = pd.DataFrame([features(matches, home, away, day)])
+        feature_names = bundle.get("feature_names", FEATURE_COLS)
+        values = features(matches, home, away, day)
+        frame = pd.DataFrame([[values[name] for name in feature_names]], columns=feature_names)
     except ValueError as error:
         st.warning(str(error))
         st.stop()
