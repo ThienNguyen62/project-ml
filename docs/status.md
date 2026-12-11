@@ -4,9 +4,11 @@
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
 - Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
-- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.6, gồm kiểm tra ô thiếu, dữ liệu trùng và tính hợp lệ. Bước 2.7 đang chờ. Xem [phân công](note/team_task.md).
+- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.7, gồm kiểm tra tính nhất quán trong trận và giữa 12 CSV. Bước 2.8 đang chờ. Xem [phân công](note/team_task.md).
 
 ## Bàn giao gần nhất
+
+**2026-12-11 · Bước 2.7 – Data Consistency** · Đã chạy lại notebook bằng Python 3.12.16 và đối chiếu đầu ra cũ. Phát hiện cú sút từ bước 2.6 được dẫn lại một lần. Có 760 ngày ghi năm hai chữ số và 3.800 ngày ghi năm bốn chữ số. Kiểm tra phạm vi mùa, tên đội và cặp đấu chưa phát hiện mâu thuẫn. Đã ghi đề xuất chuẩn hóa ngày ở Phase 4 với trạng thái Pending. Xem [kiểm tra tính nhất quán](technical%20documentation/02_data_understanding.md#27-data-consistency).
 
 **2026-12-11 · Bước 2.6 – Data Validity** · Đã chạy notebook bằng Python 3.12.16 và Pandas 2.2.3, phát hiện hai hệ số closing bằng 0 và một trường hợp sút trúng đích vượt tổng cú sút, cùng ở mùa 2021/22. Đã ghi đề xuất đối chiếu và xử lý ở Phase 4 với trạng thái Pending. Xem [quy tắc và kết quả kiểm tra](technical%20documentation/02_data_understanding.md#26-data-validity).
 

@@ -8,9 +8,9 @@ Phase 2 – Data Understanding giúp nhóm hiểu dữ liệu lịch sử Premie
 |---|---|
 | Mục tiêu | Xác định dữ liệu đến từ đâu, mỗi mùa có bao nhiêu bản ghi, các cột nào có mặt và cấu trúc thay đổi ra sao giữa các mùa. |
 | Đầu vào | 12 CSV gốc trong `data/raw/`, từ mùa 2014/15 đến 2025/26, cùng mô tả nguồn và cột tham chiếu. |
-| Đầu ra | Bảng kiểm kê từng mùa, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu, kết quả kiểm tra trùng và tính hợp lệ, cùng các thông tin về nguồn còn chờ xác minh. |
+| Đầu ra | Bảng kiểm kê từng mùa, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu, kết quả kiểm tra trùng, tính hợp lệ và nhất quán, cùng các thông tin về nguồn còn chờ xác minh. |
 | Công nghệ | Jupyter Notebook chạy kernel Python 3. Pandas đọc và thống kê CSV, `pathlib` xác định đường dẫn trong repo. |
-| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 kiểm tra dữ liệu trùng. Bước 2.6 kiểm tra tính hợp lệ. Bước 2.7 đang chờ thực hiện. |
+| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 kiểm tra dữ liệu trùng. Bước 2.6 kiểm tra tính hợp lệ. Bước 2.7 kiểm tra tính nhất quán. Bước 2.8 đang chờ thực hiện. |
 
 ## 2.1. Data Source & Structure
 
@@ -279,4 +279,32 @@ Theo lượt áp dụng quy tắc, toàn bộ dữ liệu có 2/413.040 lượt 
 
 Hai phát hiện ở nhóm tỷ lệ cược ảnh hưởng đến các phân tích dùng các hệ số đó. Mâu thuẫn về cú sút ảnh hưởng đến các đặc trưng thống kê nếu được sử dụng. Các nhãn kết quả và tỷ số đã vượt qua những quy tắc của bước này trên các bản ghi đủ dữ liệu. Đã ghi hai trường hợp ở [Phase 4](04_data_preprocessing.md#làm-sạch-csv) với trạng thái **Pending**.
 
-Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3, đối chiếu kết quả các bước 2.1–2.5. CSV gốc được giữ nguyên. Bước 2.7 đang chờ thực hiện.
+Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3, đối chiếu kết quả các bước 2.1–2.5. CSV gốc được giữ nguyên.
+
+## 2.7. Data Consistency
+
+### Đối chiếu trong từng trận
+
+Tái sử dụng bảng quy tắc và danh sách phát hiện ở bước 2.6. Mỗi quy tắc có hai lượt trên một trận đủ điều kiện, tương ứng với hiệp một và cả trận hoặc với hai đội. Mỗi mùa có 760 lượt xét cho từng quy tắc. Bản ghi trống đã ghi ở bước 2.4 nằm ngoài mẫu số.
+
+| Quy tắc | Lượt xét | Lượt có phát hiện | Ghi nhận |
+|---|---:|---:|---|
+| `FTR` và `HTR` khớp tỷ số tương ứng | 9.120 | 0 (0%) | So sánh theo nhãn H/D/A suy ra từ tỷ số. |
+| Bàn thắng hiệp một của từng đội không vượt bàn cả trận | 9.120 | 0 (0%) | Đối chiếu `HTHG` với `FTHG` và `HTAG` với `FTAG`. |
+| Sút trúng đích không vượt tổng cú sút | 9.120 | 1 (0,0110%) | Dẫn lại phát hiện mùa 2021/22, `AST=9` và `AS=8` ở trận Newcastle – West Ham. Tỷ lệ riêng mùa là 1/760 lượt (0,1316%). |
+
+Trường hợp cú sút vẫn được theo dõi ở đúng một mục Pending của bước 2.6. Bước 2.7 không cộng lại phát hiện này vào số lỗi mới.
+
+### Đối chiếu giữa các CSV
+
+| Nội dung | Phương pháp | Kết quả |
+|---|---|---|
+| Định dạng ngày | Đếm chuỗi ngày theo mẫu hai hoặc bốn chữ số cho năm, dùng lại ngày đã phân tích ở bước 2.5. | **760** giá trị `dd/mm/yy` ở mùa 2014/15 và 2016/17. **3.800** giá trị `dd/mm/yyyy` ở mười mùa còn lại. Không có định dạng khác trong 4.560 ô có ngày. |
+| Phạm vi mùa | Đối chiếu năm của ngày thi đấu với hai năm ghi trên tên file, rồi so sánh khoảng ngày đầu và cuối. | 0/4.560 ngày nằm ngoài hai năm tương ứng. Khoảng ngày quan sát của 12 file không chồng nhau. |
+| Tên đội giữa các file | Tạo khóa tạm bằng Unicode NFKC, bỏ khoảng trắng thừa và so sánh không phân biệt hoa/thường. | **35 tên gốc** cho **35 khóa đối chiếu**, không thấy biến thể theo phép kiểm này. Bí danh có chính tả khác cần danh mục hoặc nguồn đối chiếu riêng. |
+| Vai trò và cặp đấu | So sánh tập tên đội nhà/khách, kiểm tra mỗi cặp có thứ tự xuất hiện một lần trong từng mùa. | Mỗi mùa có **20 đội và 380 cặp chủ nhà–đội khách**. Không phát hiện đội chỉ có một vai trò, trận tự gặp, cặp lặp hoặc cặp vắng. |
+| Mã giải và header | Kiểm tra mã giải có mặt, đối chiếu tập tên cột từ bước 2.1. | Tất cả 4.560 bản ghi có mã giải đều là `E0`. Có 35 cột chung và 6 nhóm header. Khi ghép mùa, dùng tên cột để đối chiếu. |
+
+Khác biệt định dạng ngày là vấn đề mới cần chuẩn hóa. **Đề xuất Pending cho Phase 4** là đọc tường minh cả hai định dạng, xác nhận năm theo mùa và xuất ngày theo `YYYY-MM-DD` trong dữ liệu sạch. [Bàn giao Phase 4](04_data_preprocessing.md#bàn-giao-từ-bước-27).
+
+Đã chạy lại [notebook](../../notebooks/01_data_understanding.ipynb) bằng Python 3.12.16, đối chiếu đầu ra bước 2.1–2.6. Các phép chuẩn hóa chỉ thực hiện trên khóa đối chiếu tạm. CSV gốc được giữ nguyên và bước 2.8 đang chờ thực hiện.
