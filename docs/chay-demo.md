@@ -1,8 +1,6 @@
 # Chạy demo trên máy
 
-## Chạy trên Windows từ thư mục chứa app.py
-
-Dùng Python 3.11 hoặc 3.12. Mở terminal trong VS Code.
+Từ thư mục chứa `app.py`, mở terminal trong VS Code. Trên Windows, ví dụ dùng Python 3.11:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -10,15 +8,6 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Nếu dùng Python 3.12, thay -3.11 bằng -3.12. Trên macOS/Linux, dùng python3 -m venv .venv và dùng .venv/bin/python ở hai lệnh tiếp theo.
+Nếu có Python 3.12, dùng `py -3.12` ở bước tạo môi trường. Trên macOS/Linux, tạo môi trường với `python3 -m venv .venv` rồi dùng `.venv/bin/python` cho hai lệnh sau. Mở địa chỉ Streamlit hiện trong terminal, chọn hai đội khác nhau và gửi dự đoán.
 
-## Làm việc bằng Jupyter
-
-Chọn kernel Python trong .venv. Mở lần lượt notebooks/01_du_lieu.ipynb, 02_phong_do.ipynb, 03_mo_hinh.ipynb và chọn Run All trong mỗi file. Có thể mở bằng JupyterLab với lệnh python -m jupyterlab trong môi trường đã kích hoạt. Notebook 01 tạo bảng sạch, 02 hiển thị các trận dùng để tính phong độ, 03 so Dummy với Logistic Regression và tạo models/model.joblib. Web và notebook dùng chung src/features.py.
-
-## Dữ liệu và phạm vi
-
-CSV mẫu được chuyển từ dữ liệu public domain của [OpenFootball](https://github.com/openfootball/football.json/blob/master/2023-24/en.1.json). Sáu cột tương thích với bảng trận trong đề xuất. Để mở rộng, tải EPL theo mùa từ [Football-Data](https://www.football-data.co.uk/englandm.php), thay bộ CSV mẫu bằng các CSV cùng nguồn để tên đội nhất quán. Giữ một bản mỗi mùa.
-
-Mỗi đội dùng tối đa năm trận trước ngày dự đoán. Các trận chưa có lịch sử cho một trong hai đội được bỏ qua khi học. Bản thử chia theo ngày 80/20 trong một mùa. Để hoàn thiện đồ án, dùng 2014/15 khởi tạo, train 2015/16–2022/23, validation 2023/24, test 2024/25–2025/26. Thêm Elo, ngày nghỉ, Random Forest và XGBoost ở giai đoạn đó.
-
+Web dùng [bảng demo](../data/processed/matches.csv) và [mô hình đã lưu](../models/model.joblib). Các notebook 01–05 hiện là file trống dành cho pipeline 12 mùa. Thứ tự và vai trò từng bước nằm trong [tài liệu kỹ thuật](technical%20documentation/README.md).

@@ -1,26 +1,20 @@
 # Quy tắc làm việc trong project-ml
 
 ## Trước khi sửa
-- Đầu phiên, đọc `docs/status.md` và đối chiếu trạng thái Git. Dùng bảng điểm vào để mở các file liên quan đến việc đang làm.
-- Đọc `docs/README.md` và tài liệu liên quan đến đầu việc.
-- Khi sửa web hoặc dự đoán, đọc `docs/02-luong-nghiep-vu.md`.
-- Khi sửa dữ liệu, đặc trưng hoặc mô hình, đọc `docs/03-du-lieu.md`
-  và `docs/04-thi-nghiem.md`.
-- Khi nhận một đầu việc A–E, xác định đầu vào, đầu ra và người nhận
-  trong `docs/ke-hoach-4-ngay/`.
-- Nếu code và tài liệu mô tả khác nhau, nêu rõ chỗ khác và xác nhận
-  hành vi mong đợi trước khi thay đổi nghiệp vụ.
+
+- Đọc `docs/status.md`, đối chiếu trạng thái Git và mở tài liệu liên quan từ `docs/README.md`.
+- Dùng `docs/technical documentation/README.md` để tìm chương kỹ thuật. Với việc A–E, xem đầu vào, đầu ra và người nhận trong `docs/note/team_task.md`.
+- Nếu code và tài liệu mô tả khác nhau, nêu chỗ khác và xác nhận hành vi mong đợi trước khi đổi nghiệp vụ.
 
 ## Khi triển khai
-- Tính đặc trưng của mỗi trận chỉ từ thông tin có trước trận đó.
-- Khi đổi đặc trưng, kiểm tra cả notebook huấn luyện và đường dự đoán
-  trên web để chúng dùng cùng công thức và thứ tự đầu vào.
-- Khi hiển thị xác suất, ghép theo nhãn H, D, A của mô hình.
-- Khi ghi kết quả, nêu rõ mùa dữ liệu, cách chia tập và metric đã chạy.
 
-## Khi bàn giao
-- Nếu có thay đổi đáng bàn giao, cập nhật `docs/status.md` với kết quả kiểm tra và việc còn dở.
-- Nếu đổi hành vi, cập nhật tài liệu tương ứng trong cùng pull request.
-- Nếu sửa web dự đoán, kiểm tra cặp đội hợp lệ, hai đội trùng nhau,
-  trường hợp thiếu lịch sử và tổng xác suất trước khi làm tròn.
-- Ghi rõ đã kiểm tra gì, kết quả thực tế và phần còn chờ xác nhận.
+- Tính đặc trưng chỉ từ thông tin có trước trận. Khi đổi đặc trưng, kiểm tra notebook huấn luyện và web dùng cùng công thức và thứ tự đầu vào.
+- Ghép xác suất với nhãn H, D, A theo `model.classes_`. Khi ghi kết quả, nêu mùa dữ liệu, cách chia tập và chỉ số đã chạy.
+- Khi sửa web dự đoán, kiểm tra cặp đội hợp lệ, hai đội trùng nhau, thiếu lịch sử và tổng xác suất trước khi làm tròn.
+
+## Cập nhật tài liệu theo từng mốc
+
+- Ngay khi hoàn thành một phần việc có kết quả kiểm tra, cập nhật chương liên quan trong `docs/technical documentation/` cùng thay đổi code, notebook hoặc dữ liệu. Với đầu việc nhiều mốc, ghi sau từng mốc đã kiểm tra.
+- Ghi ngày, phạm vi, đầu vào và đầu ra, quyết định và lý do, số liệu thực đo, cách tái tạo và kết quả kiểm tra. Liên kết tới file, notebook hoặc hình làm bằng chứng. Nêu phần còn chờ và giữ dấu vết của các quyết định quan trọng.
+- Sau khảo sát, ghi phát hiện ở `03_eda.md`. Sau làm sạch, cập nhật `04_data_preprocessing.md` với vấn đề theo file hoặc mùa, cách xử lý, lý do loại dòng, số dòng trước và sau, đường dẫn đầu ra và kết quả kiểm tra. Nếu đổi nguồn hoặc phạm vi dữ liệu, cập nhật thêm `02_data_understanding.md`.
+- Khi thêm, đổi tên hoặc gộp chương, sửa mục lục kỹ thuật và các liên kết. Với thay đổi đáng bàn giao, thêm ngày, việc đã làm, kiểm tra và phần còn dở vào đầu mục bàn giao của `docs/status.md`.
