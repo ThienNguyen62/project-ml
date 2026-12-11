@@ -4,9 +4,16 @@
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
 - Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
-- **Phase 2 – Data Understanding đã hoàn thành (2.1–2.8).** [Notebook](../notebooks/01_data_understanding.ipynb) đã chạy toàn bộ và số liệu tổng hợp đã được kiểm chứng. Có bốn mục Pending ở [Phase 4](technical%20documentation/04_data_preprocessing.md). Việc làm sạch chưa bắt đầu.
+- **Phase 2 – Data Understanding đã hoàn thành (2.1–2.8).** [Notebook](../notebooks/01_data_understanding.ipynb) đã chạy toàn bộ và số liệu tổng hợp đã được kiểm chứng.
+- **Phase 4 · Phần A – Basic Data Cleaning đã hoàn thành (4.1–4.3).** Đã xuất và đọc lại 12 CSV sạch riêng theo mùa, tổng cộng 4.560 bản ghi. Cảnh báo cú sút vẫn Pending đối chiếu nguồn. Xem [kết quả bàn giao](technical%20documentation/04_data_preprocessing.md#kết-quả-bàn-giao-phần-a).
 
 ## Bàn giao gần nhất
+
+**2026-12-11 · Bước 4.3 – Validation & Export** · Hai lượt chạy toàn bộ notebook từ kernel Python 3.12.16 mới đều đạt kiểm chứng. Đã xuất 12 CSV UTF-8 vào `data/processed/` và đọc lại khớp DataFrame sạch. Mã băm đầu ra khớp giữa hai lượt, mã băm CSV gốc và demo được giữ nguyên. Hai hệ số closing được đọc lại thành NaN. Trường hợp `AST=9`, `AS=8` vẫn Pending. Phần B chưa bắt đầu.
+
+**2026-12-11 · Bước 4.2 – Data Cleaning** · Đã chạy lại toàn bộ [notebook làm sạch](../notebooks/02_data_cleaning.ipynb) trên kernel Python 3.12 mới. Đã loại một bản ghi trống khỏi DataFrame, chuẩn hóa 4.560 ngày, đánh dấu hai ô closing không khả dụng và giữ nguyên cảnh báo `AST=9`, `AS=8`. Đã kiểm tra các ô thiếu khác, cấu trúc cột, thứ tự bản ghi và mã băm CSV. Kết quả chỉ nằm trong bộ nhớ khi notebook chạy. Bước 4.3 đang chờ.
+
+**2026-12-11 · Bước 4.1 – Cleaning Rules** · Đã đối chiếu bốn mục Pending của Phase 2 và ghi quy tắc CL-01–CL-04. Đã khởi tạo [notebook làm sạch](../notebooks/02_data_cleaning.ipynb) với tổng quan, đầu vào, đầu ra dự kiến, phạm vi và tiêu chí kiểm chứng. Mỗi mùa sẽ có một CSV sạch riêng, giữ tên và thứ tự cột cùng thứ tự tương đối của bản ghi. Bước này chỉ đặc tả quy tắc.
 
 **2026-12-11 · Bước 2.8 – Hoàn thành Phase 2** · Đã tổng hợp phát hiện, ảnh hưởng và hướng xử lý, đối chiếu bốn mục Pending hiện có của Phase 4. Chạy thành công 43 cell code bằng Python 3.12.16 và Pandas 2.2.3. Đầu ra bước 2.1–2.7 và mã băm của 12 CSV gốc khớp trước và sau lần chạy. Nguồn, điều kiện sử dụng và mốc khả dụng của dữ liệu thị trường vẫn cần xác minh. Xem [tổng hợp Phase 2](technical%20documentation/02_data_understanding.md#28-data-understanding-summary).
 
