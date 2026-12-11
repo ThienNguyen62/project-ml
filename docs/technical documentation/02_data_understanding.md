@@ -8,9 +8,9 @@ Phase 2 – Data Understanding giúp nhóm hiểu dữ liệu lịch sử Premie
 |---|---|
 | Mục tiêu | Xác định dữ liệu đến từ đâu, mỗi mùa có bao nhiêu bản ghi, các cột nào có mặt và cấu trúc thay đổi ra sao giữa các mùa. |
 | Đầu vào | 12 CSV gốc trong `data/raw/`, từ mùa 2014/15 đến 2025/26, cùng mô tả nguồn và cột tham chiếu. |
-| Đầu ra | Bảng kiểm kê từng mùa, tổng số bản ghi, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu và các thông tin về nguồn còn chờ xác minh. |
+| Đầu ra | Bảng kiểm kê từng mùa, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu, kết quả kiểm tra trùng và tính hợp lệ, cùng các thông tin về nguồn còn chờ xác minh. |
 | Công nghệ | Jupyter Notebook chạy kernel Python 3. Pandas đọc và thống kê CSV, `pathlib` xác định đường dẫn trong repo. |
-| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 đang chờ thực hiện. |
+| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 kiểm tra dữ liệu trùng. Bước 2.6 kiểm tra tính hợp lệ. Bước 2.7 đang chờ thực hiện. |
 
 ## 2.1. Data Source & Structure
 
@@ -217,3 +217,66 @@ Bản ghi hoàn toàn trống này không cung cấp thông tin nhận diện tr
 **Đề xuất cho Phase 4.** Loại bản ghi hoàn toàn trống khi tạo dữ liệu đã làm sạch, giữ CSV gốc và ghi số dòng trước, sau cùng kết quả kiểm tra trong nhật ký. Nếu chỉ áp dụng quy tắc này, mùa 2014/15 dự kiến giảm từ 381 xuống 380 bản ghi. [Nhật ký làm sạch](04_data_preprocessing.md).
 
 Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3, xác nhận kết quả bước 2.1–2.3 khớp với lần trước. Bước 2.4 chỉ khảo sát. Dữ liệu gốc và toàn bộ bản ghi được giữ nguyên.
+
+## 2.5. Duplicate Data
+
+### Phương pháp
+
+- **Dòng trùng hoàn toàn** có cùng tập tên cột và cùng giá trị chuỗi ở tất cả các cột. Các cột được đối chiếu theo tên để thứ tự trong header không ảnh hưởng. Phép kiểm xét cả 4.561 bản ghi.
+- **Trận trùng** có cùng khóa `Date`, `HomeTeam`, `AwayTeam`. Khi tạo khóa đối chiếu tạm, ngày được đọc theo hai định dạng `dd/mm/yy` và `dd/mm/yyyy`. Tên đội chỉ được bỏ khoảng trắng ở hai đầu. Cách viết tên đội và vai trò sân nhà/sân khách được giữ theo dữ liệu hiện tại.
+- **Mâu thuẫn** là cùng khóa trận nhưng có ít nhất hai giá trị gốc khác nhau tại một cột ngoài khóa, trong các bản ghi có dữ liệu ở cột đó. Cột vắng và ô thiếu không được tính là giá trị mâu thuẫn. Notebook lưu tên file và vị trí bản ghi để truy vết nếu có kết quả.
+
+Một nhóm trùng giữa CSV phải xuất hiện ở ít nhất hai file. Số dòng trùng đếm tất cả bản ghi trong nhóm, kể cả bản ghi đầu tiên. Tỷ lệ lấy số dòng trùng chia cho số dòng được xét.
+
+### Kết quả
+
+| Phạm vi | Phép kiểm | Số dòng xét | Nhóm trùng | Dòng trùng | Tỷ lệ |
+|---|---|---:|---:|---:|---:|
+| Trong từng CSV, cộng 12 phép kiểm | Toàn dòng | 4.561 | 0 | 0 | 0% |
+| Trong từng CSV, cộng 12 phép kiểm | Khóa trận | 4.560 | 0 | 0 | 0% |
+| Giữa các CSV | Toàn dòng | 4.561 | 0 | 0 | 0% |
+| Giữa các CSV | Khóa trận | 4.560 | 0 | 0 | 0% |
+
+Mỗi mùa có 380 bản ghi đủ điều kiện để đối chiếu khóa trận. Bản ghi trống đã ghi nhận ở bước 2.4 được xét trong phép kiểm toàn dòng và nằm ngoài phép kiểm khóa trận. Không có ngày không phân tích được trong các bản ghi đủ trường khóa. Không có nhóm trùng khóa để đối chiếu mâu thuẫn.
+
+Đã chạy lại [notebook Data Understanding](../../notebooks/01_data_understanding.ipynb) bằng Python 3.12.16. Kết quả các bước 2.1–2.4 khớp với lần trước. Bước 2.5 không phát sinh đề xuất xử lý trùng. Đề xuất xử lý bản ghi trống ở Phase 4 vẫn đang chờ triển khai.
+
+## 2.6. Data Validity
+
+### Quy tắc theo Data Dictionary
+
+| Nhóm | Kiểm tra miền giá trị hoặc tính nhất quán | Dấu hiệu cần đối chiếu |
+|---|---|---|
+| Ngày và giờ | Ngày đọc được theo `dd/mm/yy` hoặc `dd/mm/yyyy`. Giờ có dạng `HH:MM` và thuộc khoảng 00:00–23:59. | Lịch thực tế và giờ công bố cần nguồn đối chiếu riêng. |
+| Kết quả và bàn thắng | `FTR` và `HTR` thuộc H/D/A và khớp tỷ số tương ứng. Bàn thắng là số nguyên không âm. Số bàn hiệp một không vượt số bàn cả trận của từng đội. | Các kiểm tra chỉ đánh giá tính nhất quán nội bộ. |
+| Thống kê trận và thẻ | Cú sút, sút trúng đích, lỗi, phạt góc và thẻ là số đếm nguyên không âm. | Sút trúng đích vượt tổng cú sút của cùng đội. |
+| Dữ liệu thị trường | Hệ số thập phân hữu hạn và lớn hơn 1. Mức chấp hữu hạn, có thể âm, dương hoặc bằng 0. Số nhà cái là số nguyên không âm. | Giá trị trung bình vượt giá trị cao nhất của cùng cửa và ảnh chụp khi có cả hai cột để so sánh. |
+
+**Thiếu** theo định nghĩa bước 2.4. **Không hợp lệ** là giá trị có mặt nhưng vi phạm định dạng, miền giá trị hoặc quan hệ bắt buộc. **Đáng nghi** là dấu hiệu cần đối chiếu nguồn trước khi kết luận giá trị nào sai. Các ô thiếu hoặc cột vắng nằm ngoài mẫu số của quy tắc liên quan. Phép so sánh nhiều cột chỉ xét những dòng có đủ giá trị hợp lệ theo miền. Các giới hạn dựa vào định dạng và ý nghĩa thuộc tính. Bước này chưa xác minh dữ liệu theo lịch thực tế hoặc định nghĩa ngoại lai.
+
+### Kết quả theo mùa
+
+| Mùa | Ô thiếu từ bước 2.4 | Phát hiện không hợp lệ | Phát hiện đáng nghi | Bản ghi có phát hiện |
+|---|---:|---:|---:|---:|
+| 2014/15 | 1.091 | 0 | 0 | 0/381 (0%) |
+| 2015/16 | 3 | 0 | 0 | 0/380 (0%) |
+| 2016/17–2020/21 | 0 mỗi mùa | 0 mỗi mùa | 0 mỗi mùa | 0/380 (0%) mỗi mùa |
+| 2021/22 | 13 | 2 | 1 | 2/380 (0,5263%) |
+| 2022/23 | 4 | 0 | 0 | 0/380 (0%) |
+| 2023/24 | 1.166 | 0 | 0 | 0/380 (0%) |
+| 2024/25 | 1.440 | 0 | 0 | 0/380 (0%) |
+| 2025/26 | 3.971 | 0 | 0 | 0/380 (0%) |
+| **Tổng** | **7.688** | **2** | **1** | **2/4.561 (0,0439%)** |
+
+Theo lượt áp dụng quy tắc, toàn bộ dữ liệu có 2/413.040 lượt không hợp lệ (0,0005%) và 1/59.658 lượt đáng nghi (0,0017%). Riêng mùa 2021/22 có 2/40.267 (0,0050%) và 1/6.080 (0,0164%) tương ứng. Một bản ghi có thể được kiểm bởi nhiều quy tắc. [Notebook](../../notebooks/01_data_understanding.ipynb) hiển thị mẫu số và tỷ lệ theo từng mùa.
+
+### Mẫu phát hiện và bàn giao
+
+| File và vị trí sau header | Trận | Giá trị gốc | Kết quả |
+|---|---|---|---|
+| `epl_2021_2022.csv`, 167 | Newcastle – Man City, 19/12/2021 | `B365C>2.5=0`, `B365C<2.5=0` | Hai hệ số closing không hợp lệ. |
+| `epl_2021_2022.csv`, 9 | Newcastle – West Ham, 15/08/2021 | `AST=9`, `AS=8` | Đáng nghi vì số cú sút trúng đích của đội khách vượt tổng cú sút. |
+
+Hai phát hiện ở nhóm tỷ lệ cược ảnh hưởng đến các phân tích dùng các hệ số đó. Mâu thuẫn về cú sút ảnh hưởng đến các đặc trưng thống kê nếu được sử dụng. Các nhãn kết quả và tỷ số đã vượt qua những quy tắc của bước này trên các bản ghi đủ dữ liệu. Đã ghi hai trường hợp ở [Phase 4](04_data_preprocessing.md#làm-sạch-csv) với trạng thái **Pending**.
+
+Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3, đối chiếu kết quả các bước 2.1–2.5. CSV gốc được giữ nguyên. Bước 2.7 đang chờ thực hiện.

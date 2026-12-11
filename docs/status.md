@@ -4,9 +4,13 @@
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
 - Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
-- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.4, gồm thống kê ô thiếu theo cột và mùa. Bước 2.5 đang chờ thực hiện. Xem [phân công](note/team_task.md).
+- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.6, gồm kiểm tra ô thiếu, dữ liệu trùng và tính hợp lệ. Bước 2.7 đang chờ. Xem [phân công](note/team_task.md).
 
 ## Bàn giao gần nhất
+
+**2026-12-11 · Bước 2.6 – Data Validity** · Đã chạy notebook bằng Python 3.12.16 và Pandas 2.2.3, phát hiện hai hệ số closing bằng 0 và một trường hợp sút trúng đích vượt tổng cú sút, cùng ở mùa 2021/22. Đã ghi đề xuất đối chiếu và xử lý ở Phase 4 với trạng thái Pending. Xem [quy tắc và kết quả kiểm tra](technical%20documentation/02_data_understanding.md#26-data-validity).
+
+**2026-12-11 · Bước 2.5 – Duplicate Data** · Kiểm tra 4.561 bản ghi theo toàn dòng và 4.560 bản ghi theo khóa trận, cả trong từng CSV và giữa 12 CSV. Kết quả 0 nhóm trùng và 0 nhóm mâu thuẫn. Đã chạy lại notebook bằng Python 3.12.16 và đối chiếu đầu ra các bước trước. Xem [kiểm tra dữ liệu trùng](technical%20documentation/02_data_understanding.md#25-duplicate-data).
 
 **2026-12-11 · Kiểm chứng bước 2.4** · Đã chạy lại notebook và đối chiếu tổng theo chín nhóm với tổng theo mùa. Kết quả khớp 7.688 ô thiếu, gồm 68 ô của một bản ghi hoàn toàn trống và 7.620 ô ở các bản ghi khác. Đã ghi đề xuất loại bản ghi trống khi tạo dữ liệu sạch ở Phase 4. CSV gốc được giữ nguyên.
 

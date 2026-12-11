@@ -8,6 +8,15 @@ Khảo sát bước 2.4 xác nhận bản ghi thứ 381 sau header của `epl_20
 |---|---|---|---|---|
 | 2014/15 | Bản ghi thứ 381 trống 68/68 ô, gồm cả trường nhận diện trận và `FTR` | Đề xuất loại bản ghi hoàn toàn trống khi tạo dữ liệu sạch, giữ CSV gốc | Đã kiểm kê 381. Dự kiến còn 380 nếu chỉ áp dụng quy tắc này | Khi triển khai, kiểm đếm trước và sau, xác nhận bản ghi bị loại trống mọi cột |
 
+### Bàn giao từ bước 2.6
+
+| Trạng thái | Bằng chứng | Đề xuất xử lý trong Phase 4 |
+|---|---|---|
+| Pending | Mùa 2021/22, bản ghi 167, Newcastle – Man City. `B365C>2.5` và `B365C<2.5` đều bằng 0. | Đối chiếu ảnh chụp closing tại nguồn. Chỉ sửa trong dữ liệu đầu ra nếu có giá trị thay thế xác minh được. Nếu nguồn xác nhận 0 là ký hiệu thiếu hoặc không truy xuất được hệ số hợp lệ, ghi trạng thái không khả dụng cho hai ô khi xử lý. Giữ thông tin trận và nhãn đã qua các kiểm tra hiện có. |
+| Pending | Mùa 2021/22, bản ghi 9, Newcastle – West Ham. `AST=9` và `AS=8`. | Đối chiếu định nghĩa và số liệu ở nguồn. Ghi bằng chứng trước khi sửa hoặc quyết định cách sử dụng hai trường trong đặc trưng. |
+
+[Bằng chứng và quy tắc kiểm tra](02_data_understanding.md#26-data-validity).
+
 ## Tạo đặc trưng
 
 [src/features.py](../../src/features.py) lấy tối đa 5 trận có ngày nhỏ hơn ngày dự đoán cho mỗi đội. Mỗi đội có ba giá trị trung bình gồm điểm (thắng 3, hòa 1, thua 0), bàn ghi và bàn thua. Bảng huấn luyện bỏ các trận nếu một trong hai đội chưa có lịch sử. [Notebook tiền xử lý](../../notebooks/03_data_preprocessing.ipynb) đang trống.
