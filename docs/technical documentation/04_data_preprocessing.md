@@ -78,20 +78,68 @@ Bảng này lưu trạng thái tại thời điểm đặc tả bước 4.1. K�
 
 ## Phần B – Feature Engineering
 
+Toàn bộ quy trình Phần B và Phần C được triển khai, kiểm chứng và xuất dữ liệu trong [Notebook tiền xử lý](../../notebooks/03_data_preprocessing.ipynb) (ngày 2026-12-11).
+
 ### 4.4. Data Integration – Tích hợp dữ liệu
+
+- **Đầu vào:** 12 CSV sạch theo mùa trong `data/processed/epl_2014_2015.csv` đến `epl_2025_2026.csv`.
+- **Cách xử lý:** Đọc thống nhất 6 cột cốt lõi (`Date`, `HomeTeam`, `AwayTeam`, `FTHG`, `FTAG`, `FTR`) và gắn thêm cột `Season` suy ra từ tên file. Chuyển `Date` sang `datetime64[ns]` theo định dạng `YYYY-MM-DD`, gộp toàn bộ thành một bảng liên tục và sắp xếp tăng dần theo `Date`, `HomeTeam`, `AwayTeam`.
+- **Kiểm chứng:** Tổng 4.560 bản ghi (`2014-08-16` đến `2026-05-24`), 0 ô thiếu trên 6 cột cốt lõi, 0 bản ghi trùng khóa `(Date, HomeTeam, AwayTeam)`.
 
 ### 4.5. Feature Construction – Xây dựng đặc trưng
 
-Trong demo hiện có, [src/features.py](../../src/features.py) lấy tối đa 5 trận có ngày nhỏ hơn ngày dự đoán cho mỗi đội. Mỗi đội có ba giá trị trung bình gồm điểm (thắng 3, hòa 1, thua 0), bàn ghi và bàn thua. Bảng huấn luyện bỏ các trận nếu một trong hai đội chưa có lịch sử. Bước 4.5 cho bộ 12 mùa đang chờ triển khai. [Notebook tiền xử lý](../../notebooks/03_data_preprocessing.ipynb).
+Mở rộng từ 6 đặc trưng phong độ cơ bản trong `src/features.py` thành **19 đặc trưng tiền trận** dựa trên các phát hiện của [Phase 3 – EDA](03_eda.md). Quy tắc chống Data Leakage được thực thi ở cấp độ ngày: gom nhóm các trận theo `(Season, Date)`, tính toàn bộ đặc trưng từ lịch sử có `Date < match_date`, sau khi ghi nhận xong mọi trận trong ngày mới cập nhật lịch sử và hệ số Elo.
+
+| Nhóm đặc trưng | Số lượng | Tên cột | Công thức và thiết kế |
+|---|---:|---|---|
+| Phong độ 5 trận toàn cục | 6 | `Home_Points_5`, `Home_Goals_For_5`, `Home_Goals_Against_5`, `Away_Points_5`, `Away_Goals_For_5`, `Away_Goals_Against_5` | Điểm trung bình (3/1/0), bàn thắng TB và bàn thua TB trong tối đa 5 trận gần nhất trước ngày thi đấu. |
+| Phong độ 5 trận theo sân | 4 | `Home_Venue_Points_5`, `Home_Venue_GD_5`, `Away_Venue_Points_5`, `Away_Venue_GD_5` | Điểm TB và hiệu số bàn TB trong tối đa 5 trận sân nhà gần nhất (với chủ nhà) và 5 trận sân khách gần nhất (với đội khách). |
+| Sức mạnh tích lũy Elo | 4 | `Home_Elo`, `Away_Elo`, `Elo_Diff`, `Elo_Home_Exp` | Khởi tạo 1500 cho đội mới; đầu mỗi mùa mới hồi quy 25% về 1500 (`0.75 * elo + 0.25 * 1500`); lợi thế sân nhà `+65`, $K=20$, hệ số nhân cách biệt bàn thắng $\ln(|\Delta g|+1)$ khi $|\Delta g| \ge 2$. `Elo_Home_Exp` là xác suất thắng kỳ vọng của chủ nhà từ Elo. |
+| Chênh lệch & Ngày nghỉ | 5 | `Points_5_Diff`, `GD_5_Diff`, `Home_Rest_Days`, `Away_Rest_Days`, `Rest_Days_Diff` | Hiệu điểm TB 5 trận, hiệu hiệu số 5 trận, số ngày nghỉ từ trận gần nhất (cắt ngưỡng tối đa 30 ngày) và chênh lệch ngày nghỉ giữa chủ nhà và khách. |
 
 ### 4.6. Feature Validation – Kiểm chứng đặc trưng
+
+1. **Đối chiếu chống Data Leakage:** Kiểm tra chéo thủ công trên trận mẫu `Arsenal` mùa `2023/24` (ngày `2024-01-20`) xác nhận `Home_Points_5 = 0.8000` khớp tuyệt đối với trung bình điểm 5 trận hoàn tất trước ngày `2024-01-20`, không sử dụng bất kỳ thông tin nào của chính trận mục tiêu hoặc các trận cùng ngày.
+2. **Kiểm kê giá trị thiếu do lịch sử đầu mùa / đội mới thăng hạng:**
+
+| Tập dữ liệu | Số trận | Ô thiếu (trên 19 đặc trưng) | Số trận có ít nhất 1 ô thiếu | Nguyên nhân |
+|---|---:|---:|---:|---|
+| Warm-up (`2014/15`) | 380 | 190 | 20 | Vòng đấu mở màn chưa có lịch sử trước đó |
+| Train (`2015/16–2022/23`) | 3.040 | 143 | 26 (0,86%) | Vòng đầu của các đội mới thăng hạng chưa có trận EPL trước đó |
+| Validation (`2023/24`) | 380 | 11 | 2 (0,53%) | Trận ra quân sân nhà/khách của đội mới thăng hạng |
+| Test (`2024/25–2025/26`) | 760 | 11 | 2 (0,26%) | Trận ra quân sân nhà/khách của đội mới thăng hạng |
+
+3. **Tương quan giữa các đặc trưng:** Các nhóm đặc trưng Elo (`Elo_Diff`, `Elo_Home_Exp`) và phong độ (`Points_5_Diff`, `GD_5_Diff`) có tương quan thuận hợp lý; việc sử dụng Logistic Regression có điều chuẩn L2 (`C=0.05`) và các mô hình cây ở Phase 5 xử lý tốt đa cộng tuyến mà không cần loại bỏ sớm biến giải thích.
+
+![Ma trận tương quan 19 đặc trưng tiền trận](../figures/phase4_feature_correlation.png)
 
 ## Phần C – Model Preprocessing
 
 ### 4.7. Feature Selection – Lựa chọn đặc trưng
 
+- **Loại bỏ bắt buộc (chống rò rỉ):** Toàn bộ các cột kết quả và sự kiện trong trận (`FTHG`, `FTAG`, `HTHG`, `HTAG`, `HTR`, `HS`, `AS`, `HST`, `AST`, `HF`, `AF`, `HC`, `AC`, `HY`, `AY`, `HR`, `AR`).
+- **Không sử dụng có chủ đích:** Cột cú sút (`AS`, `AST`) vì cảnh báo CL-04 (`AST=9 > AS=8` mùa 2021/22) vẫn Pending xác minh nguồn; các cột tỷ lệ cược nhà cái (156 cột) vì thiếu không đồng đều giữa các mùa và để giữ mô hình thuần lịch sử thi đấu.
+- **Bộ đặc trưng chốt đưa vào huấn luyện:** Toàn bộ **19 đặc trưng tiền trận** đã xây dựng ở bước 4.5.
+
 ### 4.8. Data Splitting – Chia tập dữ liệu
+
+Dữ liệu được chia hoàn toàn theo ranh giới mùa giải (không xáo trộn ngẫu nhiên) để mô phỏng đúng bài toán dự đoán tương lai:
+
+- **Warm-up:** `2014/15` (380 trận — chỉ dùng tạo lịch sử và Elo, loại khỏi tập huấn luyện/đánh giá).
+- **Train:** `2015/16` – `2022/23` (3.040 trận).
+- **Validation:** `2023/24` (380 trận).
+- **Test:** `2024/25` – `2025/26` (760 trận — giữ độc lập hoàn toàn cho Phase 6).
+
+Bảng đặc trưng hoàn chỉnh đã được xuất tại [`data/processed/features_12_seasons.csv`](../../data/processed/features_12_seasons.csv) (4.560 dòng × 24 cột gồm 5 cột định danh/nhãn + 19 đặc trưng).
 
 ### 4.9. Data Transformation – Biến đổi dữ liệu
 
+Để đảm bảo không có rò rỉ thống kê (data leakage) từ tập Validation hay Test, mọi bước biến đổi đều được đóng gói bên trong `sklearn.pipeline.Pipeline` và chỉ gọi `.fit()` trên tập Train:
+
+- **Xử lý giá trị thiếu:** `SimpleImputer(strategy="median")` điền các ô thiếu ở trận ra quân của đội mới thăng hạng bằng trung vị tính trên tập Train.
+- **Chuẩn hóa thang đo:** `StandardScaler()` (đưa về trung bình 0, phương sai 1) áp dụng cho Logistic Regression; các mô hình cây (Random Forest, Gradient Boosting) dùng trực tiếp dữ liệu sau `SimpleImputer`.
+- **Kiểm chứng:** Đã chạy thử `preprocessor.fit_transform(X_train)` và `preprocessor.transform(X_val)` xác nhận đầu ra `(3040, 19)` và `(380, 19)` sạch hoàn toàn (0 giá trị `NaN`).
+
 ## Tổng kết Phase 4
+
+Phase 4 đã hoàn thành trọn vẹn cả 3 phần: **Phần A (4.1–4.3)** làm sạch 12 CSV gốc thành 4.560 trận sạch; **Phần B (4.4–4.6)** tích hợp 12 mùa và xây dựng, kiểm chứng 19 đặc trưng tiền trận chống Data Leakage; **Phần C (4.7–4.9)** chốt đặc trưng, chia tập theo thời gian, xuất `data/processed/features_12_seasons.csv` và thiết lập pipeline biến đổi dữ liệu sẵn sàng cho [Phase 5 – Huấn luyện mô hình](05_model_training.md).
