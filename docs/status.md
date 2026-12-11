@@ -4,9 +4,11 @@
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
 - Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
-- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.7, gồm kiểm tra tính nhất quán trong trận và giữa 12 CSV. Bước 2.8 đang chờ. Xem [phân công](note/team_task.md).
+- **Phase 2 – Data Understanding đã hoàn thành (2.1–2.8).** [Notebook](../notebooks/01_data_understanding.ipynb) đã chạy toàn bộ và số liệu tổng hợp đã được kiểm chứng. Có bốn mục Pending ở [Phase 4](technical%20documentation/04_data_preprocessing.md). Việc làm sạch chưa bắt đầu.
 
 ## Bàn giao gần nhất
+
+**2026-12-11 · Bước 2.8 – Hoàn thành Phase 2** · Đã tổng hợp phát hiện, ảnh hưởng và hướng xử lý, đối chiếu bốn mục Pending hiện có của Phase 4. Chạy thành công 43 cell code bằng Python 3.12.16 và Pandas 2.2.3. Đầu ra bước 2.1–2.7 và mã băm của 12 CSV gốc khớp trước và sau lần chạy. Nguồn, điều kiện sử dụng và mốc khả dụng của dữ liệu thị trường vẫn cần xác minh. Xem [tổng hợp Phase 2](technical%20documentation/02_data_understanding.md#28-data-understanding-summary).
 
 **2026-12-11 · Bước 2.7 – Data Consistency** · Đã chạy lại notebook bằng Python 3.12.16 và đối chiếu đầu ra cũ. Phát hiện cú sút từ bước 2.6 được dẫn lại một lần. Có 760 ngày ghi năm hai chữ số và 3.800 ngày ghi năm bốn chữ số. Kiểm tra phạm vi mùa, tên đội và cặp đấu chưa phát hiện mâu thuẫn. Đã ghi đề xuất chuẩn hóa ngày ở Phase 4 với trạng thái Pending. Xem [kiểm tra tính nhất quán](technical%20documentation/02_data_understanding.md#27-data-consistency).
 

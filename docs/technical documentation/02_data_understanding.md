@@ -10,7 +10,7 @@ Phase 2 – Data Understanding giúp nhóm hiểu dữ liệu lịch sử Premie
 | Đầu vào | 12 CSV gốc trong `data/raw/`, từ mùa 2014/15 đến 2025/26, cùng mô tả nguồn và cột tham chiếu. |
 | Đầu ra | Bảng kiểm kê từng mùa, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu, kết quả kiểm tra trùng, tính hợp lệ và nhất quán, cùng các thông tin về nguồn còn chờ xác minh. |
 | Công nghệ | Jupyter Notebook chạy kernel Python 3. Pandas đọc và thống kê CSV, `pathlib` xác định đường dẫn trong repo. |
-| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 kiểm tra dữ liệu trùng. Bước 2.6 kiểm tra tính hợp lệ. Bước 2.7 kiểm tra tính nhất quán. Bước 2.8 đang chờ thực hiện. |
+| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 kiểm tra dữ liệu trùng. Bước 2.6 kiểm tra tính hợp lệ. Bước 2.7 kiểm tra tính nhất quán. Bước 2.8 tổng hợp kết quả và bàn giao. |
 
 ## 2.1. Data Source & Structure
 
@@ -307,4 +307,34 @@ Trường hợp cú sút vẫn được theo dõi ở đúng một mục Pending
 
 Khác biệt định dạng ngày là vấn đề mới cần chuẩn hóa. **Đề xuất Pending cho Phase 4** là đọc tường minh cả hai định dạng, xác nhận năm theo mùa và xuất ngày theo `YYYY-MM-DD` trong dữ liệu sạch. [Bàn giao Phase 4](04_data_preprocessing.md#bàn-giao-từ-bước-27).
 
-Đã chạy lại [notebook](../../notebooks/01_data_understanding.ipynb) bằng Python 3.12.16, đối chiếu đầu ra bước 2.1–2.6. Các phép chuẩn hóa chỉ thực hiện trên khóa đối chiếu tạm. CSV gốc được giữ nguyên và bước 2.8 đang chờ thực hiện.
+Đã chạy lại [notebook](../../notebooks/01_data_understanding.ipynb) bằng Python 3.12.16, đối chiếu đầu ra bước 2.1–2.6. Các phép chuẩn hóa chỉ thực hiện trên khóa đối chiếu tạm. CSV gốc được giữ nguyên.
+
+## 2.8. Data Understanding Summary
+
+### Kết quả bước 2.1–2.7
+
+| Bước | Kết quả kiểm chứng |
+|---|---|
+| 2.1 – Nguồn và cấu trúc | 12 CSV mùa 2014/15–2025/26, 4.561 bản ghi, 62–132 cột mỗi file. Có 35 cột chung, 183 tên cột trong tập hợp và 6 nhóm header. |
+| 2.2 – Từ điển dữ liệu | 183 tên cột được phân thành 9 nhóm. Đã ghi vai trò, thời điểm khả dụng, nguy cơ Data Leakage và các trường cần đối chiếu nguồn. |
+| 2.3 – Kiểu dữ liệu | 1.107 cặp mùa–cột. Có 19 cột số đếm đổi kiểu giữa các mùa và 110 cặp thuộc 27 tên cột cần xem xét chuẩn hóa. Hai phép đếm này có phần giao. |
+| 2.4 – Giá trị thiếu | 7.688/420.728 ô thiếu (1,827%), gồm 68 ô của bản ghi hoàn toàn trống và 7.620 ô thị trường ở các bản ghi khác. Có 4.560 bản ghi đủ sáu trường chính theo phép kiểm giá trị thiếu. |
+| 2.5 – Dữ liệu trùng | 0 nhóm trùng toàn dòng trên 4.561 bản ghi. 0 nhóm trùng khóa trận trên 4.560 bản ghi xét được, cả trong từng CSV và giữa các CSV. |
+| 2.6 – Tính hợp lệ | 2 hệ số đóng cửa bằng 0 và 1 trường hợp sút trúng đích vượt tổng cú sút. Cả ba phát hiện nằm trên 2 bản ghi mùa 2021/22. |
+| 2.7 – Tính nhất quán | 0 lệch nhãn–tỷ số và 0 trường hợp bàn hiệp một vượt cả trận. Có 35 tên đội, 20 đội và 380 cặp chủ–khách mỗi mùa. Có hai định dạng ngày. Trường hợp cú sút được dẫn lại từ 2.6. |
+
+### Vấn đề và hướng xử lý dự kiến
+
+| Vấn đề hoặc khác biệt | Quy mô | Ảnh hưởng | Hướng xử lý và trạng thái |
+|---|---|---|---|
+| Bản ghi trống mùa 2014/15 | 1 bản ghi, 68 ô đã tính trong 7.688 ô thiếu | Thiếu cả khóa trận, tỷ số và nhãn. | **Pending Phase 4.** Loại bản ghi hoàn toàn trống khi tạo dữ liệu sạch, kiểm đếm trước và sau. |
+| Ngày ghi theo hai định dạng | 760 ngày `dd/mm/yy`, 3.800 ngày `dd/mm/yyyy` | Đọc theo một định dạng duy nhất có thể bỏ sót một phần lịch sử. | **Pending Phase 4.** Đọc tường minh hai mẫu, kiểm tra năm theo mùa, xuất `YYYY-MM-DD`. |
+| Hai hệ số closing bằng 0 | 2 ô cùng bản ghi 167 mùa 2021/22 | Hai ô nằm ngoài miền hệ số thập phân. | **Pending Phase 4.** Đối chiếu nguồn. Dùng giá trị thay thế đã xác minh hoặc ghi không khả dụng trong dữ liệu đầu ra. |
+| Sút trúng đích vượt tổng cú sút | 1 phát hiện ở bản ghi 9 mùa 2021/22, `AST=9`, `AS=8` | Có thể ảnh hưởng đặc trưng về cú sút. | **Pending Phase 4.** Đối chiếu số liệu và định nghĩa trước khi quyết định cách xử lý. Dùng chung mục đã ghi ở 2.6. |
+| Ô thiếu ở nhóm thị trường ngoài bản ghi trống | 7.620 ô | Độ bao phủ khác nhau nếu nhóm dùng dữ liệu thị trường. | Chỉ quyết định cách xử lý sau khi chốt nhóm biến và kiểm tra thời điểm khả dụng. |
+| Khác biệt tập cột và kiểu suy luận | 6 nhóm header. 19 cột đổi kiểu, 110 cặp mùa–cột cần xem xét chuẩn hóa, gồm các cặp ngày đã nêu. | Ghép file theo vị trí cột hoặc dựa vào kiểu suy luận từng mùa có thể dẫn đến biểu diễn sai. | Ghép theo tên cột và chốt kiểu sau khi chọn thuộc tính. Dùng mục Pending về ngày cho phần định dạng ngày. |
+| Thông tin nguồn và nhóm cột thị trường còn mở | 12 bản CSV cần đối chiếu nguồn. Có 9 tên cột thị trường diễn giải theo mẫu cần xác minh riêng. | Ảnh hưởng khả năng tái tạo, điều kiện sử dụng và kiểm soát rò rỉ theo thời điểm. | Xác minh xuất xứ, phiên bản, điều kiện sử dụng và mốc khả dụng trước khi dùng các biến liên quan. |
+
+### Đối chiếu bàn giao
+
+Bảng tổng hợp dẫn về **bốn mục Pending hiện có** của Phase 4. Bản ghi trống thuộc bước 2.4, hai trường hợp thị trường và cú sút thuộc bước 2.6, còn định dạng ngày thuộc bước 2.7. Số liệu trong bảng mô tả những đơn vị khác nhau, như ô, bản ghi và cặp mùa–cột. Chẳng hạn, 68 ô của bản ghi trống đã nằm trong tổng 7.688 ô thiếu và 4.560 bản ghi đủ sáu trường mới phản ánh tiêu chí có dữ liệu. [Danh sách Pending của Phase 4](04_data_preprocessing.md).
