@@ -8,6 +8,8 @@
 
 ## Bàn giao gần nhất
 
+**2026-12-11 · Phase 1 – Business Definition** · Đã viết [đặc tả Phase 1](technical%20documentation/01_business_definition.md) gồm bài toán dự đoán trước trận, đầu vào và đầu ra, target H/D/A, quy tắc chống rò rỉ, phương án thực nghiệm và tiêu chí nghiệm thu. Đã đối chiếu với quy tắc repo, mã demo và tài liệu dữ liệu. Phiên này chỉ cập nhật tài liệu. Việc tiếp theo là xác minh nguồn và điều kiện sử dụng, chất lượng CSV, mốc thông tin trước trận và các quyết định còn mở ở mục 1.11.
+
 **2026-12-11** · Rà soát tài liệu và notebook, đếm dòng và nhãn trực tiếp từ CSV, cập nhật mục lục kỹ thuật cùng hướng dẫn bàn giao. Chưa chạy web hay huấn luyện lại. Việc tiếp theo là ghi nguồn CSV và triển khai khảo sát, làm sạch có kiểm đếm trước và sau.
 
 **2026-12-09** · Thêm hướng dẫn Git và bản đồ điểm vào code, đối chiếu tài liệu với file hiện có.
