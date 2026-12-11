@@ -4,9 +4,17 @@
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
 - Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
-- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có mã và kết quả bước 2.1. Notebook 02–05 còn trống. Xem [phân công](note/team_task.md).
+- [Notebook Data Understanding](../notebooks/01_data_understanding.ipynb) đã có kết quả bước 2.1–2.4, gồm thống kê ô thiếu theo cột và mùa. Bước 2.5 đang chờ thực hiện. Xem [phân công](note/team_task.md).
 
 ## Bàn giao gần nhất
+
+**2026-12-11 · Kiểm chứng bước 2.4** · Đã chạy lại notebook và đối chiếu tổng theo chín nhóm với tổng theo mùa. Kết quả khớp 7.688 ô thiếu, gồm 68 ô của một bản ghi hoàn toàn trống và 7.620 ô ở các bản ghi khác. Đã ghi đề xuất loại bản ghi trống khi tạo dữ liệu sạch ở Phase 4. CSV gốc được giữ nguyên.
+
+**2026-12-11 · Bước 2.4 – Missing Data** · Đã kiểm kê 7.688 ô thiếu trên 420.728 ô có mặt. Xác định một bản ghi hoàn toàn trống ở vị trí 381 của mùa 2014/15, đồng thời thiếu cả sáu thuộc tính quan trọng. Đã chạy lại bằng Python 3.12.16 và Pandas 2.2.3, đối chiếu kết quả các bước trước. CSV gốc và các bản ghi được giữ nguyên. Xem [khảo sát giá trị thiếu](technical%20documentation/02_data_understanding.md#24-missing-data).
+
+**2026-12-11 · Bước 2.3 – Data Types** · Đã khảo sát 1.107 cặp mùa–cột, ghi nhận 19 tên cột có kiểu suy luận khác nhau theo mùa và 27 tên cột cần xem xét chuẩn hóa ở ít nhất một mùa. Chạy lại thành công bằng Python 3.12.16 và Pandas 2.2.3, đối chiếu kết quả bước 2.1 và 2.2. Chưa áp dụng chuyển kiểu. Xem [khảo sát kiểu dữ liệu](technical%20documentation/02_data_understanding.md#23-data-types).
+
+**2026-12-11 · Bước 2.2 – Data Dictionary** · Đã phân nhóm, giải nghĩa và đánh dấu thời điểm khả dụng, nguy cơ Data Leakage cùng các trường cần xác minh cho 183 tên cột. Đã chạy bằng Python 3.12.16 và Pandas 2.2.3, xác nhận đủ cột, mỗi tên một lần và đầu ra bước 2.1 khớp với lần chạy trước. Còn cần đối chiếu các trường diễn giải theo mẫu tên và thời điểm ảnh chụp tỷ lệ thực sự khả dụng. Xem [từ điển dữ liệu](technical%20documentation/02_data_understanding.md#22-data-dictionary).
 
 **2026-12-11 · Kiểm chứng môi trường Jupyter** · Đã cài các gói theo `requirements.txt` và `ipykernel` vào môi trường Python 3.12.16 tại `.venv/py312`. `pip check` đạt. Đã xác nhận notebook dùng đúng kernel của môi trường này với Pandas 2.2.3 và cho cùng kết quả kiểm kê bước 2.1.
 

@@ -8,9 +8,9 @@ Phase 2 – Data Understanding giúp nhóm hiểu dữ liệu lịch sử Premie
 |---|---|
 | Mục tiêu | Xác định dữ liệu đến từ đâu, mỗi mùa có bao nhiêu bản ghi, các cột nào có mặt và cấu trúc thay đổi ra sao giữa các mùa. |
 | Đầu vào | 12 CSV gốc trong `data/raw/`, từ mùa 2014/15 đến 2025/26, cùng mô tả nguồn và cột tham chiếu. |
-| Đầu ra | Bảng kiểm kê từng mùa, tổng số bản ghi, danh sách cột chung và khác biệt, cùng các thông tin về nguồn còn chờ xác minh. |
+| Đầu ra | Bảng kiểm kê từng mùa, tổng số bản ghi, danh sách cột chung và khác biệt, từ điển thuộc tính, bảng đối chiếu kiểu, thống kê giá trị thiếu và các thông tin về nguồn còn chờ xác minh. |
 | Công nghệ | Jupyter Notebook chạy kernel Python 3. Pandas đọc và thống kê CSV, `pathlib` xác định đường dẫn trong repo. |
-| Phạm vi hiện tại | Bước 2.1 – Data Source & Structure. Đọc và so sánh cấu trúc dữ liệu gốc. Bước 2.2 đang chờ thực hiện. |
+| Phạm vi hiện tại | Bước 2.1 kiểm kê cấu trúc. Bước 2.2 lập từ điển dữ liệu. Bước 2.3 khảo sát kiểu. Bước 2.4 khảo sát giá trị thiếu. Bước 2.5 đang chờ thực hiện. |
 
 ## 2.1. Data Source & Structure
 
@@ -76,3 +76,144 @@ Có **6 nhóm** mùa với tập tên cột giống nhau. Bảng dưới nêu c�
 | FTR | Kết quả cả trận theo nhãn H, D, A |
 
 [Bảng demo](../../data/processed/matches.csv) có 380 dòng thuộc mùa 2023/24 và nằm ngoài tổng kiểm kê CSV gốc. Tên đội trong bảng demo có thể khác CSV gốc, ví dụ `Liverpool FC` và `Liverpool`. Tài liệu demo trước đây ghi nguồn OpenFootball cho dữ liệu mẫu.
+
+## 2.2. Data Dictionary
+
+Từ điển dữ liệu mô tả ý nghĩa, đơn vị, vai trò, thời điểm khả dụng và nguy cơ Data Leakage của **183 tên cột** quan sát được trong 12 CSV. Vai trò là cách dùng dự kiến theo Phase 1. Thời điểm khả dụng trong bảng là mốc nghiệp vụ, còn thời điểm truy cập thực tế phải được đối chiếu trước khi đưa cột vào mô hình. [Bảng tra cứu đầy đủ trong notebook](../../notebooks/01_data_understanding.ipynb) · [Chú giải của Football-Data](https://football-data.co.uk/notes.txt).
+
+| Nhóm | Số cột | Đơn vị và thời điểm khả dụng |
+|---|---:|---|
+| Thông tin trận | 5 | Mã giải, ngày, giờ và tên đội. Dùng khi lịch đã công bố tại mốc dự đoán. |
+| Kết quả | 6 | Bàn thắng hoặc nhãn H/D/A. Có sau hiệp một hoặc sau trận, tùy cột. |
+| Thống kê trận | 8 | Số cú sút, sút trúng đích, lỗi và phạt góc theo đội. Tổng cả trận có sau trận. |
+| Thẻ và trọng tài | 5 | Số thẻ vàng, đỏ của từng đội có sau trận. Tên trọng tài có thể biết khi phân công đã công bố. |
+| Tỷ lệ 1X2 | 105 | Hệ số thập phân theo cửa H/D/A, từ ảnh chụp trước closing hoặc closing. |
+| Tỷ lệ tổng bàn | 24 | Hệ số thập phân theo cửa trên hoặc dưới 2,5 bàn, từ các ảnh chụp thị trường. |
+| Tỷ lệ kèo chấp | 24 | Hệ số thập phân theo phía chủ nhà hoặc đội khách, từ các ảnh chụp thị trường. |
+| Mức chấp | 3 | Số bàn chấp phía chủ nhà tại ảnh chụp tương ứng. |
+| Số nhà cái | 3 | Số nhà cái góp vào thống kê BetBrain tại ảnh chụp tương ứng. |
+| **Tổng** | **183** | Mỗi tên cột được ánh xạ đúng một lần. |
+
+### Các thuộc tính gắn trực tiếp với H/D/A
+
+- `Div`, `Date`, `Time`, `HomeTeam`, `AwayTeam` nhận diện giải, trận và thứ tự lịch sử. `Date` và `Time` mô tả ngày và giờ khai cuộc trong nguồn. Múi giờ, lịch hoãn và thời điểm lịch được công bố cần kiểm chứng trước khi mô phỏng dự đoán theo giờ.
+- `FTR` là nhãn H/D/A sau trận. Xét từ phía đội nhà, H tương ứng `FTHG > FTAG`, D tương ứng bằng nhau và A tương ứng nhỏ hơn. Đây là quan hệ nghiệp vụ, bước 2.2 chưa kiểm tra sự khớp nhau trên từng bản ghi.
+- `FTHG` và `FTAG` là bàn thắng cả trận của hai đội. `HTHG`, `HTAG`, `HTR` mô tả bàn thắng và kết quả khi hết hiệp một. Các cột này gây rò rỉ nếu đưa dữ liệu chính trận mục tiêu vào dự đoán trước giờ đá. Các trận trước đã kết thúc có thể cung cấp lịch sử để tính phong độ.
+- Cú sút, sút trúng đích, lỗi, góc và thẻ được ghi nhận trong trận. Giá trị tổng cả trận chỉ đầy đủ sau trận và có thể được dùng làm lịch sử khi đã khả dụng. `Referee` có thể được công bố trước trận, nhưng CSV chỉ ghi tên và chưa xác minh lịch công bố hoặc thay đổi phân công.
+
+### Quy ước tên cột tỷ lệ cược
+
+| Mẫu | Cách đọc |
+|---|---|
+| `B365H`, `B365D`, `B365A` | Tỷ lệ Bet365 cho chủ nhà thắng, hòa và khách thắng. H/D/A ở đây chỉ cửa cược, còn `FTR` ghi kết quả thực tế. |
+| `B365CH`, `PSCA` | `C` sau mã nguồn đánh dấu closing. `PSCA` là tỷ lệ đóng cửa cho khách thắng của Pinnacle. Nhóm pre-closing là ảnh chụp trước khi thị trường đóng. |
+| `MaxH`, `AvgCD`, `BbMxH`, `BbAvD` | `Max` và `Avg` là cao nhất và trung bình thị trường, còn `BbMx` và `BbAv` là các trường tổng hợp BetBrain trong dữ liệu cũ. |
+| `B365>2.5`, `PC<2.5` | Cửa trên và dưới 2,5 bàn. `PC<2.5` là tỷ lệ closing của Pinnacle cho tối đa 2 bàn. Mã Pinnacle là `P` trong nhóm này và kèo chấp, còn ở 1X2 dùng `PS`. |
+| `B365AHH`, `AvgCAHA` | `AHH` là tỷ lệ kèo chấp phía đội nhà, `AHA` là phía đội khách. `AvgCAHA` là tỷ lệ closing trung bình phía khách. |
+| `Bb1X2`, `BbOU`, `BbAH` | Số nhà cái trong tổng hợp BetBrain, đơn vị nhà cái. |
+| `BbAHh`, `AHh`, `AHCh` | Mức chấp phía chủ nhà, đơn vị bàn. `AHCh` được diễn giải là mức chấp closing theo mẫu tên và cần đối chiếu thêm. |
+
+Tỷ lệ cược là hệ số thập phân không có đơn vị. Ví dụ, hệ số 2,00 cho xác suất hàm ý thô là 1/2,00 = 50%. Tổng ba xác suất hàm ý thô có thể khác 100% do cách định giá thị trường. Chưa xác minh thời điểm thu thập và phát hành theo từng trận. Mốc closing có thể sau thời điểm hệ thống phải đưa ra dự đoán, kể cả khi thị trường đóng trước giờ bóng lăn.
+
+### Nội dung cần xác minh
+
+- `AHCh` và tám tên cột Betfair Exchange thuộc nhóm tổng bàn hoặc kèo chấp được diễn giải theo quy ước tên. Notebook đánh dấu riêng các trường này để nhóm đối chiếu thêm với nguồn. `Date`, `Time` và `Referee` đã rõ ý nghĩa cơ bản, còn múi giờ, lịch hoãn và lịch sử công bố phân công cần kiểm chứng.
+- Với các cột thị trường, cần kiểm chứng thời điểm lấy và thời điểm nhóm có thể truy cập ảnh chụp tại mốc dự đoán. Football-Data mô tả hai ảnh chụp pre-closing và closing, đồng thời ghi nhận dữ liệu tỷ lệ Pinnacle có thể chậm so với các nguồn khác từ 23/07/2025. [Mô tả dữ liệu của Football-Data](https://football-data.co.uk/data.php).
+- Trang của nguồn nêu giới hạn với một số mục đích sử dụng tự động, thương mại và sản phẩm huấn luyện dữ liệu. Nhóm cần xác minh điều kiện áp dụng cho đồ án và việc chia sẻ lại CSV. [Mô tả phạm vi sử dụng của Football-Data](https://football-data.co.uk/data.php).
+
+Ngày 2026-12-11, notebook đã chạy từ đầu bằng Python 3.12.16 và Pandas 2.2.3 tại `.venv/py312`. Kiểm tra xác nhận từ điển bao phủ đủ 183 tên cột, mỗi tên xuất hiện một lần, và kết quả bước 2.1 khớp với lần chạy trước.
+
+## 2.3. Data Types
+
+### Phương pháp
+
+[Notebook Data Understanding](../../notebooks/01_data_understanding.ipynb) đọc lại 12 CSV vào các bảng khảo sát riêng với `pd.read_csv(encoding="utf-8-sig", skip_blank_lines=False, low_memory=False)`. Pandas tự suy luận kiểu và nhận diện giá trị thiếu theo mặc định. Cách đọc này giữ nguyên số dòng và số cột theo mùa ở bước 2.1. Ngày và giờ vẫn ở dạng gốc. Kiểu dự kiến được xác định theo ý nghĩa và đơn vị từ Data Dictionary.
+
+### Kiểu suy luận theo mùa
+
+| Mùa giải | `int64` | `float64` | `object` |
+|---|---:|---:|---:|
+| 2014/15 | 0 | 61 | 7 |
+| 2015/16–2017/18 | 19 | 39 | 7 |
+| 2018/19 | 19 | 36 | 7 |
+| 2019/20–2023/24 | 16 | 82 | 8 |
+| 2024/25 | 16 | 96 | 8 |
+| 2025/26 | 16 | 108 | 8 |
+
+Mỗi số đếm trong bảng áp dụng cho **một mùa** thuộc hàng tương ứng. Có **1.107 cặp mùa–cột** trên toàn bộ 12 CSV, trong đó **110 cặp** cần xem xét chuẩn hóa theo quy ước đối chiếu ở bước này. Các cặp đó thuộc **27 tên cột**.
+
+### Đối chiếu với kiểu dự kiến
+
+| Cột hoặc nhóm | Kiểu dự kiến | Quan sát và việc cần xem xét khi xử lý |
+|---|---|---|
+| `Date` | `datetime64[ns]` | Kiểu hiện tại là `object` ở 12 mùa. Ví dụ `16/08/14` và `15/08/2025` có hai cách ghi năm. Cần xác định định dạng trước khi phân tích ngày. |
+| `Time` | `timedelta64[ns]` | Kiểu hiện tại là `object` ở 7 mùa có cột. Ví dụ `20:00` có thể biểu diễn thành khoảng cách từ nửa đêm. Múi giờ và cách kết hợp ngày với giờ còn chờ xác minh. |
+| `FTR`, `HTR` | `category` | Cả hai đang là `object` trong 12 mùa. H/D/A là tập nhãn dự kiến. |
+| `Div`, `HomeTeam`, `AwayTeam`, `Referee` | `string` | Bốn cột là `object` trong 12 mùa. Kiểu `string` thể hiện rõ đây là mã hoặc tên. |
+| Bàn thắng, thống kê đếm, thẻ và số nhà cái | `Int64` | Cả 19 tên cột thuộc nhóm này là `float64` năm 2014/15 và `int64` ở các mùa khác có cột. Ví dụ `FTHG` có cả giá trị `2.0` và giá trị thiếu ở 2014/15. |
+| Tỷ lệ cược và mức chấp | `float64` | Tất cả 156 tên cột phù hợp với kiểu suy luận ở các mùa có cột. Ví dụ `AHh` có thể mang giá trị `-2.25`. |
+
+Có **19 tên cột đổi kiểu giữa các mùa**, đều thuộc nhóm số đếm. Cột vắng trong header được hiển thị riêng trong notebook và được bỏ qua khi so sánh kiểu. Bước này tính `int64` là phù hợp ở cấp nhóm số nguyên, nên **188 cặp** đang là `int64` nằm ngoài 110 cặp cần xem xét ở trên. Nếu chọn schema nullable thống nhất, các cặp này cũng sẽ cần chuẩn hóa sang `Int64`.
+
+Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3 tại `.venv/py312`. Đầu ra bước 2.1 và 2.2 khớp với lần chạy trước. Bước 2.3 chỉ khảo sát kiểu dữ liệu và minh họa, chưa áp dụng chuyển kiểu.
+
+## 2.4. Missing Data
+
+### Định nghĩa và mẫu số
+
+- **Ô thiếu** là giá trị Pandas nhận là NA khi đọc ở bước 2.3 hoặc ô trống hay chỉ có khoảng trắng trong bảng chuỗi bước 2.1. Tỷ lệ cho một cặp mùa–cột bằng số ô thiếu chia cho số bản ghi trong mùa đó.
+- **Cột vắng** là tên cột không có trong header của một mùa. Ví dụ, `Time` vắng ở năm mùa đầu. Các mùa này nằm ngoài mẫu số khi gộp tỷ lệ thiếu của `Time`.
+- **Giá trị 0** là dữ liệu có mặt. Có 1.060 ô `FTHG` và 1.405 ô `FTAG` mang giá trị 0, đều được tính là có dữ liệu.
+
+### Kết quả theo mùa
+
+| Mùa giải | Số ô xét | Số ô thiếu | Tỷ lệ thiếu | Số dòng có ô thiếu |
+|---|---:|---:|---:|---:|
+| 2014/15 | 25.908 | 1.091 | 4,211% | 341 |
+| 2015/16 | 24.700 | 3 | 0,012% | 1 |
+| 2016/17 | 24.700 | 0 | 0,000% | 0 |
+| 2017/18 | 24.700 | 0 | 0,000% | 0 |
+| 2018/19 | 23.560 | 0 | 0,000% | 0 |
+| 2019/20 | 40.280 | 0 | 0,000% | 0 |
+| 2020/21 | 40.280 | 0 | 0,000% | 0 |
+| 2021/22 | 40.280 | 13 | 0,032% | 5 |
+| 2022/23 | 40.280 | 4 | 0,010% | 1 |
+| 2023/24 | 40.280 | 1.166 | 2,895% | 195 |
+| 2024/25 | 45.600 | 1.440 | 3,158% | 155 |
+| 2025/26 | 50.160 | 3.971 | 7,917% | 170 |
+| **Tổng** | **420.728** | **7.688** | **1,827%** | **868** |
+
+Tỷ lệ gộp dùng tổng số ô thuộc các cột thực sự tồn tại. Có 7.665 ô thiếu thuộc các nhóm tỷ lệ cược, mức chấp và số nhà cái. Chẳng hạn, mỗi cột `SJH`, `SJD`, `SJA` thiếu 341/381 ô (89,501%) ở mùa duy nhất có cột. [Notebook](../../notebooks/01_data_understanding.ipynb) lưu bảng 183 tên cột, số mùa vắng và chi tiết từng cặp mùa–cột có ô thiếu.
+
+### Đối chiếu theo nhóm thuộc tính
+
+Bảng dùng chín nhóm từ Data Dictionary. Cột «Trong bản ghi trống» là phần đã nằm trong tổng, tính trên đúng 68 cột có trong header mùa 2014/15.
+
+| Nhóm | Tổng ô thiếu | Trong bản ghi trống | Ngoài bản ghi trống |
+|---|---:|---:|---:|
+| Thông tin trận | 4 | 4 | 0 |
+| Kết quả | 6 | 6 | 0 |
+| Thống kê trận | 8 | 8 | 0 |
+| Thẻ và trọng tài | 5 | 5 | 0 |
+| Tỷ lệ 1X2 | 6.066 | 33 | 6.033 |
+| Tỷ lệ tổng bàn | 822 | 4 | 818 |
+| Tỷ lệ kèo chấp | 772 | 4 | 768 |
+| Mức chấp | 2 | 1 | 1 |
+| Số nhà cái | 3 | 3 | 0 |
+| **Tổng** | **7.688** | **68** | **7.620** |
+
+Bản ghi trống đóng góp **23 ô thiếu** thuộc thông tin trận, kết quả, thống kê, thẻ và trọng tài, cùng **45 ô thiếu** thuộc nhóm thị trường. Sau khi tách riêng 68 ô này để đối chiếu, toàn bộ 7.620 ô thiếu còn lại thuộc nhóm thị trường. Phép đối chiếu không thay đổi bộ dữ liệu.
+
+### Sáu thuộc tính quan trọng và ảnh hưởng
+
+`Date`, `HomeTeam`, `AwayTeam`, `FTHG`, `FTAG` và `FTR` có mặt trong cả 12 header. Mỗi cột thiếu đúng 1/4.561 ô (0,022%). Cả sáu ô nằm trên cùng một bản ghi.
+
+| Mùa | File | Vị trí bản ghi sau header | Cột quan trọng thiếu | Số ô có dữ liệu trên bản ghi |
+|---|---|---:|---|---:|
+| 2014/15 | `epl_2014_2015.csv` | 381 | Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR | 0/68 |
+
+Bản ghi hoàn toàn trống này không cung cấp thông tin nhận diện trận, tỷ số dùng để tính phong độ hay nhãn H/D/A. Còn 4.560 bản ghi đủ sáu trường theo tiêu chí giá trị thiếu. Tính hợp lệ của giá trị sẽ được đánh giá riêng. Mức thiếu tập trung ở nhóm thị trường ảnh hưởng đến độ bao phủ nếu các biến đó được xem xét làm đặc trưng.
+
+**Đề xuất cho Phase 4.** Loại bản ghi hoàn toàn trống khi tạo dữ liệu đã làm sạch, giữ CSV gốc và ghi số dòng trước, sau cùng kết quả kiểm tra trong nhật ký. Nếu chỉ áp dụng quy tắc này, mùa 2014/15 dự kiến giảm từ 381 xuống 380 bản ghi. [Nhật ký làm sạch](04_data_preprocessing.md).
+
+Đã chạy lại notebook bằng Python 3.12.16 và Pandas 2.2.3, xác nhận kết quả bước 2.1–2.3 khớp với lần trước. Bước 2.4 chỉ khảo sát. Dữ liệu gốc và toàn bộ bản ghi được giữ nguyên.

@@ -2,11 +2,11 @@
 
 ## Làm sạch CSV
 
-[Notebook làm sạch](../../notebooks/02_clean_data.ipynb) đang trống. Kiểm tra ban đầu phát hiện một dòng có `FTR` trống trong `epl_2014_2015.csv`. Quyết định xử lý và số dòng đầu ra sẽ được ghi sau khi chạy notebook.
+Khảo sát bước 2.4 xác nhận bản ghi thứ 381 sau header của `epl_2014_2015.csv` trống trên cả 68 cột. Đề xuất dưới đây dành cho Phase 4 và đang chờ triển khai. [Bằng chứng khảo sát giá trị thiếu](02_data_understanding.md#24-missing-data).
 
 | File hoặc mùa | Vấn đề và bằng chứng | Cách xử lý | Số dòng trước và sau | Kiểm tra đầu ra |
 |---|---|---|---|---|
-| 2014/15 | 381 dòng, một dòng có FTR trống | Chờ kiểm tra bản ghi | 381 trước xử lý | Chờ chạy notebook |
+| 2014/15 | Bản ghi thứ 381 trống 68/68 ô, gồm cả trường nhận diện trận và `FTR` | Đề xuất loại bản ghi hoàn toàn trống khi tạo dữ liệu sạch, giữ CSV gốc | Đã kiểm kê 381. Dự kiến còn 380 nếu chỉ áp dụng quy tắc này | Khi triển khai, kiểm đếm trước và sau, xác nhận bản ghi bị loại trống mọi cột |
 
 ## Tạo đặc trưng
 
