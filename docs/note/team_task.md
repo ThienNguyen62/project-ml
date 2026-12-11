@@ -9,16 +9,18 @@
 | Làm sạch và kiểm chứng dữ liệu (4.1–4.3) | `04_data_preprocessing.md` |
 | Xuất 12 CSV sạch, tổng cộng 4.560 trận | `data/processed/` |
 
+
 ### Công việc đã hoàn thành – Hoàng
 
 | Công việc | Tài liệu |
 |---|---|
-| Xây dựng 19 đặc trưng tiền trận chống Data Leakage và chia tập theo thời gian | `notebooks/04_model_experiments.ipynb` |
-| Huấn luyện, tinh chỉnh 4 ứng viên và chọn mô hình Champion (Phase 5) | `05_model_training.md` |
-| Đánh giá 4 mô hình trên tập Test 2024/25–2025/26 và phân tích lỗi (Phase 6) | `06_model_evaluation.md` |
-| Notebook đánh giá chi tiết, hiệu chuẩn xác suất và tầm quan trọng đặc trưng | `notebooks/05_model_evaluation.ipynb` |
-| Xuất 4 biểu đồ so sánh mô hình, ma trận nhầm lẫn, calibration và feature importance | `docs/figures/` |
-| Cập nhật nhật ký bàn giao và trạng thái hoàn thành Phase 5–6 | `docs/status.md` |
+| Khảo sát dữ liệu 12 mùa giải (Phase 3 – EDA) và xuất 3 biểu đồ | `03_eda.md`, `notebooks/01_explore_data.ipynb` |
+| Tích hợp 12 mùa, xây dựng 19 đặc trưng chống Data Leakage và chia tập (Phase 4B–4C) | `04_data_preprocessing.md`, `notebooks/03_data_preprocessing.ipynb` |
+| Xuất bảng đặc trưng 12 mùa giải | `data/processed/features_12_seasons.csv` |
+| Huấn luyện, tinh chỉnh 4 ứng viên và chọn mô hình Champion (Phase 5) | `05_model_training.md`, `notebooks/04_model_experiments.ipynb` |
+| Đánh giá 4 mô hình trên tập Test 2024/25–2025/26 và phân tích lỗi (Phase 6) | `06_model_evaluation.md`, `notebooks/05_model_evaluation.ipynb` |
+| Xuất toàn bộ 8 biểu đồ EDA, tương quan đặc trưng và đánh giá mô hình | `docs/figures/` |
+| Cập nhật nhật ký bàn giao và trạng thái tiến độ Phase 3–6 | `docs/status.md` |
 
 ## 2. Thành viên cần đọc trước khi làm việc
 
@@ -34,9 +36,9 @@ Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệ
 
 | Công việc | Tài liệu cần cập nhật | Trạng thái |
 |---|---|---|
-| Phase 3 – EDA | `03_eda.md` | Chưa làm |
-| Phase 4B – Feature Engineering | `04_data_preprocessing.md` | Chưa làm |
-| Phase 4C – Model Preprocessing | `04_data_preprocessing.md` | Chưa làm |
+| Phase 3 – EDA | `03_eda.md` | Đã hoàn thành |
+| Phase 4B – Feature Engineering | `04_data_preprocessing.md` | Đã hoàn thành |
+| Phase 4C – Model Preprocessing | `04_data_preprocessing.md` | Đã hoàn thành |
 | Phase 5 – Model Training | `05_model_training.md` | Đã hoàn thành |
 | Phase 6 – Model Evaluation | `06_model_evaluation.md` | Đã hoàn thành |
 | Phase 7 – Model Persistence | `07_model_persistence.md` | Chưa làm |
