@@ -41,7 +41,7 @@ Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệ
 | Phase 4C – Model Preprocessing | `04_data_preprocessing.md` | Đã hoàn thành |
 | Phase 5 – Model Training | `05_model_training.md` | Đã hoàn thành |
 | Phase 6 – Model Evaluation | `06_model_evaluation.md` | Đã hoàn thành |
-| Phase 7 – Model Persistence | `07_model_persistence.md` | Chưa làm |
+| Phase 7 – Model Persistence | `07_model_persistence.md` | Đã hoàn thành |
 | Phase 8 – Web Application | `08_web_application.md` | Chưa hoàn thiện |
 | Phase 9 – Testing | `09_testing.md` | Chưa làm |
 | Tổng kết dự án | `10_project_summary.md` | Chưa làm |
