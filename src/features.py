@@ -164,7 +164,22 @@ def features(matches, home, away, day, k_elo=20.0, home_adv=65.0, season_reversi
             away_hist.setdefault(a, []).append((a_points, a_goals, h_goals))
             last_date[h] = match_day
             last_date[a] = match_day
+    # Apply Elo reversion when predicting the first day of a new season.
+    target_matches = matches[matches["Date"] == day]
 
+    if not target_matches.empty:
+        target_season = target_matches["Season"].iloc[0]
+    else:
+        start_year = day.year if day.month >= 8 else day.year - 1
+        target_season = f"{start_year}/{start_year + 1}"
+
+    if prev_season is not None and target_season != prev_season:
+        for team in elo:
+            elo[team] = (
+                (1.0 - season_reversion) * elo[team]
+                + season_reversion * 1500.0
+            )
+    
     home_elo = elo.get(home, 1500.0)
     away_elo = elo.get(away, 1500.0)
     h_pts5, h_gf5, h_ga5 = recent_stats(history.get(home, []))

@@ -9,9 +9,6 @@ from src.features import FEATURE_COLS, features
 
 root = Path(__file__).resolve().parent
 st.title("Dự đoán Ngoại hạng Anh")
-if not (root / "models/model.joblib").exists():
-    st.info("Chạy ba notebook theo thứ tự để chuẩn bị dữ liệu và mô hình.")
-    st.stop()
 
 bundle_path = root / "models/champion_logistic_regression.joblib"
 if not bundle_path.exists():
