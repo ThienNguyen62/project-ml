@@ -22,6 +22,22 @@
 | Xuất toàn bộ 8 biểu đồ EDA, tương quan đặc trưng và đánh giá mô hình | `docs/figures/` |
 | Cập nhật nhật ký bàn giao và trạng thái tiến độ Phase 3–6 | `docs/status.md` |
 
+### Công việc đã hoàn thành – Khoa
+
+| Công việc | Tài liệu |
+|---|---|
+| Kiểm thử dữ liệu 12 mùa giải, tổng cộng 4.560 trận (13 test) | `tests/test_phase9_data.py` |
+| Kiểm thử 19 đặc trưng, Data Leakage và tính nhất quán giữa Training và Inference (12 test) | `tests/test_phase9_features.py` |
+| Kiểm thử mô hình, preprocessing pipeline và xác suất trên 760 trận Test (4 test) | `tests/test_phase9_model.py` |
+| Kiểm thử tích hợp ứng dụng web và cơ chế fallback (6 test) | `tests/test_phase9_web.py` |
+| Phát hiện và sửa lỗi không nhất quán Elo khi chuyển mùa giải (BUG-01) | `src/features.py` |
+| Phát hiện và sửa lỗi phụ thuộc mô hình demo cũ (BUG-02) | `app.py` |
+| Phát hiện và sửa lỗi không tương thích đặc trưng của mô hình dự phòng (BUG-03) | `app.py` |
+| Bổ sung kiểm thử trường hợp biên và kiểm thử hồi quy toàn hệ thống đạt 36/36 test PASSED | `tests/` |
+| Hoàn thiện tài liệu kỹ thuật và tổng hợp kết quả kiểm thử Phase 9 | `09_testing.md` |
+| Cập nhật nhật ký bàn giao và trạng thái tiến độ | `docs/status.md` |
+
+
 ## 2. Thành viên cần đọc trước khi làm việc
 
 - `01_business_definition.md`: Hiểu bài toán, mục tiêu, đầu vào và đầu ra.
@@ -43,7 +59,7 @@ Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệ
 | Phase 6 – Model Evaluation | `06_model_evaluation.md` | Đã hoàn thành |
 | Phase 7 – Model Persistence | `07_model_persistence.md` | Đã hoàn thành |
 | Phase 8 – Web Application | `08_web_application.md` | Chưa hoàn thiện |
-| Phase 9 – Testing | `09_testing.md` | Chưa làm |
+| Phase 9 – Testing | `09_testing.md` | Đã hoàn thành |
 | Tổng kết dự án | `10_project_summary.md` | Chưa làm |
 
 ## 4. Lưu ý khi bàn giao

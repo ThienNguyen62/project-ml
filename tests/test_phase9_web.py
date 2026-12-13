@@ -91,3 +91,58 @@ def test_web_runs_without_legacy_model(monkeypatch):
 
     assert len(app.exception) == 0
     assert len(app.selectbox) >= 2
+
+def test_web_handles_missing_both_models(monkeypatch):
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+
+    original_exists = Path.exists
+
+    def patched_exists(self):
+        if self.name in {
+            "model.joblib",
+            "champion_logistic_regression.joblib",
+        }:
+            return False
+
+        return original_exists(self)
+
+    monkeypatch.setattr(Path, "exists", patched_exists)
+
+    root = Path(__file__).resolve().parents[1]
+    app = AppTest.from_file(str(root / "app.py"))
+    app.run(timeout=60)
+
+    assert len(app.exception) == 0
+    assert len(app.selectbox) == 0
+    assert any(
+        "huấn luyện" in message.value
+        for message in app.info
+    )
+
+
+def test_web_falls_back_to_legacy_model(monkeypatch):
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+
+    original_exists = Path.exists
+
+    def patched_exists(self):
+        if self.name == "champion_logistic_regression.joblib":
+            return False
+
+        return original_exists(self)
+
+    monkeypatch.setattr(Path, "exists", patched_exists)
+
+    root = Path(__file__).resolve().parents[1]
+    app = AppTest.from_file(str(root / "app.py"))
+    app.run(timeout=60)
+
+    assert len(app.exception) == 0
+    assert len(app.selectbox) >= 2
+
+    app.button[0].click().run(timeout=60)
+
+    assert len(app.exception) == 0
+    assert len(app.metric) == 3

@@ -103,3 +103,55 @@ def test_batch_and_inference_match_on_first_day_of_new_season():
     row = build_features(df).iloc[1]
     actual = features(df, row.HomeTeam, row.AwayTeam, row.Date)
     assert_features_equal(row, actual)
+def test_elo_reversion_for_unseen_new_season_fixture():
+    df = matches([
+        ("2023/2024", "2024-05-19", "A", "B", 3, 0, "H"),
+    ])
+
+    old = features(df, "A", "B", "2024-05-20")
+    new = features(df, "A", "B", "2024-08-16")
+
+    for name in ["Home_Elo", "Away_Elo"]:
+        expected = 0.75 * old[name] + 0.25 * 1500.0
+
+        np.testing.assert_allclose(
+            new[name],
+            expected,
+            rtol=0,
+            atol=1e-9
+        )
+
+def test_elo_reversion_is_not_applied_twice():
+    df = matches([
+        ("2023/2024", "2024-05-19", "A", "B", 3, 0, "H"),
+        ("2024/2025", "2024-08-16", "A", "B", 2, 1, "H"),
+        ("2024/2025", "2024-08-23", "B", "A", 1, 1, "D"),
+    ])
+
+    row = build_features(df).iloc[2]
+
+    actual = features(
+        df, row.HomeTeam, row.AwayTeam, row.Date
+    )
+
+    assert_features_equal(row, actual)
+
+def test_season_transition_does_not_leak_future_results():
+    df = matches([
+        ("2023/2024", "2024-05-19", "A", "B", 3, 0, "H"),
+        ("2024/2025", "2024-08-16", "A", "B", 2, 1, "H"),
+        ("2024/2025", "2024-08-23", "B", "A", 1, 1, "D"),
+    ])
+
+    day = "2024-08-16"
+
+    original = features(df, "A", "B", day)
+    modified = df.copy()
+    mask = pd.to_datetime(modified["Date"]) >= pd.Timestamp(day)
+    modified.loc[mask, "FTHG"] = 0
+    modified.loc[mask, "FTAG"] = 10
+    modified.loc[mask, "FTR"] = "A"
+
+    actual = features(modified, "A", "B", day)
+
+    assert_features_equal(original, actual)
