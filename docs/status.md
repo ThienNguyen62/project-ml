@@ -1,5 +1,6 @@
 # Trạng thái và bàn giao
 
+
 ## Hiện tại
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
@@ -12,7 +13,13 @@
 - **Phase 5 – Model Training đã hoàn thành.** Huấn luyện và tinh chỉnh 4 ứng viên mô hình (Dummy, Logistic Regression, Random Forest, Gradient Boosting HGB đại diện XGBoost) trên 19 đặc trưng tiền trận chống Data Leakage (Train `2015/16–2022/23`, Val `2023/24`). Chọn **Logistic Regression (`C=0.05`)** làm Champion với Validation Log Loss = 0.9347, Brier = 0.5508. Xem [Phase 5](technical%20documentation/05_model_training.md) và [notebook thí nghiệm](../notebooks/04_model_experiments.ipynb).
 - **Phase 6 – Model Evaluation đã hoàn thành.** Đánh giá 4 mô hình trên tập Test độc lập `2024/25–2025/26` (760 trận): Logistic Regression (refit Train+Val) đạt Log Loss = 1.0081, Brier = 0.6054, Accuracy = 49.87%, Macro-F1 = 0.3715 (vượt Dummy ở mọi chỉ số). Đã xuất 4 biểu đồ đánh giá vào `docs/figures/` và phân tích lỗi lớp Hòa (`D`). Xem [Phase 6](technical%20documentation/06_model_evaluation.md) và [notebook đánh giá](../notebooks/05_model_evaluation.ipynb).
 
+- **Phase 9 – Testing đã hoàn thành.** Bổ sung 35 bài kiểm thử tự động, bao gồm Data Validation (13), Feature Testing (12), Model Testing (4) và Web Testing (6). Phát hiện và khắc phục 3 lỗi liên quan đến Elo khi chuyển mùa, phụ thuộc mô hình demo và tính tương thích đặc trưng của mô hình dự phòng. Kiểm thử hồi quy toàn hệ thống đạt 36/36 test PASSED (bao gồm 1 test Model Persistence của Phase 7). Không thay đổi dữ liệu và mô hình đã huấn luyện. Xem [Phase 9](technical%20documentation/09_testing.md) và [bộ kiểm thử](../tests/).
+
 ## Bàn giao gần nhất
+
+**2026-12-13 · Phase 9 – Testing (Hoàn thiện)** · bổ sung 5 bài kiểm thử trường hợp biên, gồm dự đoán trận đầu mùa chưa có trong dataset, tránh hồi quy Elo hai lần, chống Data Leakage khi chuyển mùa, xử lý khi thiếu cả hai mô hình và kiểm tra cơ chế fallback sang mô hình demo. Phát hiện và sửa BUG-03 trong `app.py` bằng cách sử dụng `feature_names_in_` khi bundle không có metadata `feature_names`. Loại bỏ test trùng lặp và chạy kiểm thử hồi quy toàn hệ thống bằng `python -m pytest tests/ -v`, kết quả 36/36 test PASSED. Hoàn thiện [tài liệu Phase 9](technical%20documentation/09_testing.md), ghi nhận nguyên nhân, giải pháp, kết quả kiểm thử và các hạn chế. Cảnh báo DeprecationWarning từ Joblib/NumPy không làm thất bại kiểm thử. Còn chờ: cập nhật phân công, review và merge Pull Request hoàn thiện Phase 9.
+
+**2026-12-12 · Phase 9 – Testing (Triển khai ban đầu)** · xây dựng 30 bài kiểm thử tự động cho dữ liệu, đặc trưng, mô hình và ứng dụng web. Kiểm thử 4.560 trận qua 12 mùa giải, 19 đặc trưng tiền trận, pipeline Logistic Regression và xác suất trên 760 trận Test. Phát hiện và khắc phục BUG-01 (không nhất quán Elo giữa training và inference khi chuyển mùa) trong `src/features.py` và BUG-02 (website phụ thuộc không cần thiết vào mô hình demo) trong `app.py`. Đã kiểm chứng riêng hai bản sửa lỗi. Commit `ae165be` được merge vào main qua Pull Request #4, merge commit `05a0f44`.
 
 **2026-12-12 · Phase 7 – Model Persistence** · Đồng bộ `src/features.py` với 19 đặc trưng tiền trận trong notebook; sai biệt tối đa giữa bảng mới và `features_12_seasons.csv` chỉ `2.2737367544323206e-13`. Tái huấn luyện Logistic Regression `C=0.05` trên Train+Val (`2015/16–2023/24`, 3.420 trận), lưu bundle mới `models/champion_logistic_regression.joblib` kèm 19 tên đặc trưng, `model.classes_`, mùa huấn luyện, ngày huấn luyện, lịch sử 4.560 trận và Elo cuối. Nạp lại bundle cho 760 trận Test đạt Log Loss `1.008098`, Brier `0.605422`, Accuracy `49.8684%`, Macro-F1 `0.371477`; pytest pass 1 test. Không ghi đè demo `models/model.joblib` và không sửa dữ liệu raw/processed. Còn đợi: kiểm thử tích hợp web và Phase 8–9.
 

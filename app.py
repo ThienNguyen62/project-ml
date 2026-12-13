@@ -36,7 +36,12 @@ if submit:
         st.error("Hãy chọn hai đội khác nhau.")
         st.stop()
     try:
-        feature_names = bundle.get("feature_names", FEATURE_COLS)
+        feature_names = bundle.get("feature_names")
+
+        if feature_names is None:
+            feature_names = list(
+                bundle["model"].feature_names_in_
+            )
         values = features(matches, home, away, day)
         frame = pd.DataFrame([[values[name] for name in feature_names]], columns=feature_names)
     except ValueError as error:
