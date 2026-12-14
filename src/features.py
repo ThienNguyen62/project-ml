@@ -1,3 +1,6 @@
+from itertools import groupby
+from operator import attrgetter
+
 import pandas as pd
 import numpy as np
 
@@ -135,14 +138,17 @@ def features(matches, home, away, day, k_elo=20.0, home_adv=65.0, season_reversi
 
     elo, history, home_hist, away_hist, last_date = {}, {}, {}, {}, {}
     prev_season = None
-    for (season, match_day), day_games in earlier.groupby(["Season", "Date"], sort=True):
+    # Avoid creating a DataFrame and a tuple type for every match day.
+    ordered = earlier.sort_values(["Season", "Date", "HomeTeam", "AwayTeam"])
+    rows = ordered.itertuples(index=False)
+    for (season, match_day), day_games in groupby(rows, attrgetter("Season", "Date")):
         if prev_season is not None and season != prev_season:
             for team in list(elo.keys()):
                 elo[team] = (1.0 - season_reversion) * elo[team] + season_reversion * 1500.0
         prev_season = season
 
         day_updates = []
-        for row in day_games.itertuples():
+        for row in day_games:
             h, a = row.HomeTeam, row.AwayTeam
             h_elo = elo.get(h, 1500.0)
             a_elo = elo.get(a, 1500.0)

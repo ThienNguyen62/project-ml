@@ -8,6 +8,10 @@
 | Khảo sát và đánh giá dữ liệu | `02_data_understanding.md` |
 | Làm sạch và kiểm chứng dữ liệu (4.1–4.3) | `04_data_preprocessing.md` |
 | Xuất 12 CSV sạch, tổng cộng 4.560 trận | `data/processed/` |
+| Cập nhật sơ đồ kiến trúc, luồng huấn luyện và luồng dự đoán trên web | [00_system_architecture.md](../technical%20documentation/00_system_architecture.md) |
+| Xây dựng giao diện EPL Predictor, hiển thị xác suất H/D/A, biểu đồ tổng hợp và bảng so sánh hai đội (Phase 8) | `app.py`, `src/dashboard.py` |
+| Tách giao diện khỏi phần dự đoán, lưu mô hình và kết quả vào bộ nhớ đệm, tối ưu cách duyệt lịch sử thi đấu | `app.py`, `src/features.py` |
+| Đo thời gian phản hồi, cập nhật hướng dẫn sử dụng web và nhật ký bàn giao | [08_web_application.md](../technical%20documentation/08_web_application.md), [status.md](../status.md) |
 
 
 ### Công việc đã hoàn thành – Hoàng
@@ -21,6 +25,15 @@
 | Đánh giá 4 mô hình trên tập Test 2024/25–2025/26 và phân tích lỗi (Phase 6) | `06_model_evaluation.md`, `notebooks/05_model_evaluation.ipynb` |
 | Xuất toàn bộ 8 biểu đồ EDA, tương quan đặc trưng và đánh giá mô hình | `docs/figures/` |
 | Cập nhật nhật ký bàn giao và trạng thái tiến độ Phase 3–6 | `docs/status.md` |
+
+### Công việc đã hoàn thành – Tú
+
+| Công việc | Tài liệu |
+|---|---|
+| Đồng bộ cách tính 19 đặc trưng trước trận giữa notebook và mã dự đoán (Phase 7) | `src/features.py`, `notebooks/03_data_preprocessing.ipynb` |
+| Huấn luyện lại Logistic Regression với C = 0,05 trên 3.420 trận thuộc tập Train và Validation | `scripts/train_champion.py` |
+| Lưu mô hình cùng thứ tự đặc trưng, nhãn, lịch sử 4.560 trận và điểm Elo | `models/champion_logistic_regression.joblib` |
+| Nạp lại mô hình, đối chiếu kết quả trên 760 trận Test và ghi lại cách tái tạo | `tests/test_model_persistence.py`, [07_model_persistence.md](../technical%20documentation/07_model_persistence.md) |
 
 ### Công việc đã hoàn thành – Khoa
 
@@ -48,17 +61,21 @@
 
 Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệu gốc.
 
-## 3. Công việc còn lại
+## 3. Tiến độ theo giai đoạn
 
 | Công việc | Tài liệu cần cập nhật | Trạng thái |
 |---|---|---|
+| 00 – Kiến trúc hệ thống | `00_system_architecture.md` | Đã cập nhật |
+| Phase 1 – Xác định bài toán | `01_business_definition.md` | Đã hoàn thành |
+| Phase 2 – Khảo sát dữ liệu | `02_data_understanding.md` | Đã hoàn thành |
 | Phase 3 – EDA | `03_eda.md` | Đã hoàn thành |
+| Phase 4A – Làm sạch dữ liệu | `04_data_preprocessing.md` | Đã hoàn thành, còn cảnh báo CL-04 |
 | Phase 4B – Feature Engineering | `04_data_preprocessing.md` | Đã hoàn thành |
 | Phase 4C – Model Preprocessing | `04_data_preprocessing.md` | Đã hoàn thành |
 | Phase 5 – Model Training | `05_model_training.md` | Đã hoàn thành |
 | Phase 6 – Model Evaluation | `06_model_evaluation.md` | Đã hoàn thành |
 | Phase 7 – Model Persistence | `07_model_persistence.md` | Đã hoàn thành |
-| Phase 8 – Web Application | `08_web_application.md` | Chưa hoàn thiện |
+| Phase 8 – Web Application | `08_web_application.md` | Đã hoàn thành chức năng và kiểm thử tự động |
 | Phase 9 – Testing | `09_testing.md` | Đã hoàn thành |
 | Tổng kết dự án | `10_project_summary.md` | Chưa làm |
 
@@ -66,6 +83,7 @@ Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệ
 
 - Notebook khảo sát: `notebooks/01_data_understanding.ipynb`.
 - Notebook làm sạch: `notebooks/02_data_cleaning.ipynb`.
-- Dữ liệu sạch chưa được gộp, sắp xếp, tạo đặc trưng hoặc chia tập huấn luyện.
+- Đã gộp 12 mùa, tạo 19 đặc trưng và chia tập theo thời gian. Bảng đặc trưng nằm tại `data/processed/features_12_seasons.csv`.
+- Phase 8 còn chờ kiểm tra trực quan bố cục trên điện thoại.
 - Còn một trường hợp mâu thuẫn thống kê cú sút cần xác minh.
 - Mỗi thành viên phải cập nhật tài liệu tương ứng và `docs/status.md` sau khi hoàn thành công việc.

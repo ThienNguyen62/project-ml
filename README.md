@@ -54,4 +54,4 @@ Nếu đã có môi trường Python 3.12, dùng Python của môi trường đ�
 
 [Mục lục tài liệu kỹ thuật](docs/technical%20documentation/README.md) · [Tiến độ và bàn giao](docs/status.md) · [Sổ tay nhóm](docs/README.md)
 
-![Ảnh minh họa giao diện demo Streamlit](docs/demo/demo-screen.png)
+![Ảnh minh họa giao diện demo Streamlit](src/assets/EPL_Predictor.png)

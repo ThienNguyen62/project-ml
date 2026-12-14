@@ -4,7 +4,10 @@
 ## Hiện tại
 
 - Bước 2.1 đã kiểm kê 12 CSV gốc từ 2014/15 đến 2025/26 bằng Pandas. Có 4.561 bản ghi đọc được, 35 cột chung và 183 tên cột trong tập hợp. Xem [dữ liệu đầu vào](technical%20documentation/02_data_understanding.md).
-- Web hiện dùng bảng 380 trận mùa 2023/24 và bundle mô hình demo. Logic phong độ nằm trong [src/features.py](../src/features.py), giao diện trong [app.py](../app.py).
+- [Kiến trúc hệ thống](technical%20documentation/00_system_architecture.md) đã cập nhật theo hai luồng huấn luyện và dự đoán. Web ưu tiên mô hình chính có lịch sử 4.560 trận. Mô hình demo chỉ dùng khi thiếu tệp chính.
+- **Phase 7 – Lưu và nạp mô hình (Tú)** đã hoàn thành. Logistic Regression được huấn luyện lại trên 3.420 trận, lưu cùng 19 đặc trưng và kiểm chứng trên 760 trận Test. Xem [chương 07](technical%20documentation/07_model_persistence.md).
+- **Phase 8 – Ứng dụng web (Thiện)** đã hoàn thành chức năng và kiểm thử tự động. Còn chờ kiểm tra trực quan trên điện thoại. Xem [chương 08](technical%20documentation/08_web_application.md).
+- **Phase 10 – Tổng kết dự án** chưa hoàn thành. Xem [phân công nhóm](note/team_task.md).
 - **Phase 2 – Data Understanding đã hoàn thành (2.1–2.8).** [Notebook](../notebooks/01_data_understanding.ipynb) đã chạy toàn bộ và số liệu tổng hợp đã được kiểm chứng.
 - **Phase 4 · Phần A – Basic Data Cleaning đã hoàn thành (4.1–4.3).** Đã xuất và đọc lại 12 CSV sạch riêng theo mùa, tổng cộng 4.560 bản ghi. Cảnh báo cú sút vẫn Pending đối chiếu nguồn. Xem [kết quả bàn giao](technical%20documentation/04_data_preprocessing.md#kết-quả-bàn-giao-phần-a).
 
@@ -16,6 +19,10 @@
 - **Phase 9 – Testing đã hoàn thành.** Bổ sung 35 bài kiểm thử tự động, bao gồm Data Validation (13), Feature Testing (12), Model Testing (4) và Web Testing (6). Phát hiện và khắc phục 3 lỗi liên quan đến Elo khi chuyển mùa, phụ thuộc mô hình demo và tính tương thích đặc trưng của mô hình dự phòng. Kiểm thử hồi quy toàn hệ thống đạt 36/36 test PASSED (bao gồm 1 test Model Persistence của Phase 7). Không thay đổi dữ liệu và mô hình đã huấn luyện. Xem [Phase 9](technical%20documentation/09_testing.md) và [bộ kiểm thử](../tests/).
 
 ## Bàn giao gần nhất
+
+**2026-12-14 · Đồng bộ kiến trúc, ứng dụng và phân công** · Ghi nhận Dương Phương Tú phụ trách Phase 7. Nguyễn Đức Thiện cập nhật chương 00 và hoàn thiện giao diện Phase 8, biểu đồ xác suất, bảng so sánh hai đội và hướng dẫn chạy web. Đã thay liên kết demo cũ trong chương 08 bằng [ảnh giao diện hiện tại](../src/assets/EPL_Predictor.png). Lần kiểm thử trên Python 3.12 và scikit-learn 1.8.0 đạt 36/36 test, gồm 6 test web. Khi bàn giao cần kèm [mã giao diện](../src/dashboard.py) và ảnh mới. Còn chờ kiểm tra trên điện thoại, xác minh CL-04 và viết chương 10.
+
+**2026-12-14 · Phase 8** · Giữ `app.py` làm điểm chạy duy nhất, tách giao diện, lưu kết quả dự đoán và tối ưu duyệt lịch sử. 36/36 test đạt. Hai lần đổi đội sau dự đoán đầu mất 0,31 và 0,28 giây trong AppTest. Thời gian mở lần đầu vẫn khoảng 19 giây. Xem [phép đo và giới hạn](technical%20documentation/08_web_application.md).
 
 **2026-12-13 · Phase 9 – Testing (Hoàn thiện)** · bổ sung 5 bài kiểm thử trường hợp biên, gồm dự đoán trận đầu mùa chưa có trong dataset, tránh hồi quy Elo hai lần, chống Data Leakage khi chuyển mùa, xử lý khi thiếu cả hai mô hình và kiểm tra cơ chế fallback sang mô hình demo. Phát hiện và sửa BUG-03 trong `app.py` bằng cách sử dụng `feature_names_in_` khi bundle không có metadata `feature_names`. Loại bỏ test trùng lặp và chạy kiểm thử hồi quy toàn hệ thống bằng `python -m pytest tests/ -v`, kết quả 36/36 test PASSED. Hoàn thiện [tài liệu Phase 9](technical%20documentation/09_testing.md), ghi nhận nguyên nhân, giải pháp, kết quả kiểm thử và các hạn chế. Cảnh báo DeprecationWarning từ Joblib/NumPy không làm thất bại kiểm thử. Còn chờ: cập nhật phân công, review và merge Pull Request hoàn thiện Phase 9.
 

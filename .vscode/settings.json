@@ -1,0 +1,5 @@
+{
+    "code-runner.executorMapByGlob": {
+        "app.py": "& (Join-Path $dirWithoutTrailingSlash '.venv/py312/Scripts/python.exe') -u $fullFileName"
+    }
+}
