@@ -50,6 +50,14 @@
 | Hoàn thiện tài liệu kỹ thuật và tổng hợp kết quả kiểm thử Phase 9 | `09_testing.md` |
 | Cập nhật nhật ký bàn giao và trạng thái tiến độ | `docs/status.md` |
 
+### Công việc đã hoàn thành – Long
+
+| Công việc | Tài liệu |
+|---|---|
+| Kiểm định đa cộng tuyến (VIF, tương quan Spearman), phân tích trọng số chuẩn hóa $\beta$ và Ablation đa mùa Rolling-Origin (2.280 trận) | `10_project_summary.md`, `docs/figures/phase10_*.png` |
+| Đối chiếu Mốc trần Thị trường nhà cái (khử overround), bổ sung chỉ số RPS & ECE, kiểm định Paired Bootstrap 95% CI và phân tích Top 10 trận bất ngờ | `10_project_summary.md`, `Bao_cao_BTL_IT3190_Nhom_5.pdf` |
+| Tổng hợp toàn dự án (Phase 10), đối chiếu chuẩn yêu cầu L0 và biên soạn Báo cáo Bài tập lớn hoàn chỉnh theo mẫu học thuật SoICT | `10_project_summary.md`, `Bao_cao_BTL_IT3190_Nhom_5.pdf` |
+
 
 ## 2. Thành viên cần đọc trước khi làm việc
 
@@ -77,7 +85,7 @@ Sử dụng dữ liệu tại `data/processed/`. Không chỉnh sửa dữ liệ
 | Phase 7 – Model Persistence | `07_model_persistence.md` | Đã hoàn thành |
 | Phase 8 – Web Application | `08_web_application.md` | Đã hoàn thành chức năng và kiểm thử tự động |
 | Phase 9 – Testing | `09_testing.md` | Đã hoàn thành |
-| Tổng kết dự án | `10_project_summary.md` | Chưa làm |
+| Tổng kết dự án | `10_project_summary.md` | Đã hoàn thành (kèm báo cáo `Bao_cao_BTL_IT3190_Nhom_5.pdf`) |
 
 ## 4. Lưu ý khi bàn giao
 
