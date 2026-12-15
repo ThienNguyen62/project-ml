@@ -5,7 +5,7 @@
 - **Đầu vào:** 12 tệp CSV sạch (`data/processed/epl_*.csv`), bảng đặc trưng (`data/processed/features_12_seasons.csv`), gói mô hình chính (`models/champion_logistic_regression.joblib`), bộ 5 Jupyter Notebooks (`notebooks/01..05`), mã nguồn ứng dụng (`app.py`, `src/`), bộ kiểm thử (`tests/`) và 10 chương tài liệu kỹ thuật (`00`–`09`).
 - **Đầu ra:**
   - Kịch bản kiểm định bổ sung chỉ-đọc [`scripts/evaluate_phase10_report.py`](../../scripts/evaluate_phase10_report.py) tái tạo toàn bộ phép đo VIF, tương quan Spearman, trọng số chuẩn hóa $\beta$, chỉ số RPS/ECE, đối chiếu Mốc trần Thị trường, Paired Bootstrap 95% CI, 4 dải tự tin, Top 10 trận bất ngờ và Ablation Rolling-Origin 6 mùa trực tiếp từ bundle đã khóa.
-  - Báo cáo Bài tập lớn hoàn chỉnh [`Bao_cao_BTL_IT3190_Nhom_5.pdf`](../../Bao_cao_BTL_IT3190_Nhom_5.pdf) (bám sát mẫu trình bày học thuật SoICT và đầy đủ các yêu cầu trong `L0-intro.pdf`).
+  - Báo cáo Bài tập lớn hoàn chỉnh [`BTL_IT3190_Nhom5.pdf`](../../BTL_IT3190_Nhom5.pdf) (bám sát mẫu trình bày học thuật SoICT và đầy đủ các yêu cầu trong `L0-intro.pdf`).
   - Ba biểu đồ phân tích tổng hợp bổ sung tại [`docs/figures/`](../figures/): [`phase10_end_to_end_pipeline.png`](../figures/phase10_end_to_end_pipeline.png), [`phase10_market_and_tiers.png`](../figures/phase10_market_and_tiers.png) và [`phase10_lr_weights_heatmap.png`](../figures/phase10_lr_weights_heatmap.png).
 
 ## 1. Tổng hợp kết quả toàn tuyến từ Dữ liệu đến Triển khai
